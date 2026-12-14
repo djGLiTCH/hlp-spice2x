@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). While
 the major version is 0, a minor bump is where breaking changes go.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-15
 
 This version needs a board on HLP 2.1 or a later 2.x version. HLP 2.1 sends the
 boot hold pins on page 4 as a 64-bit mask, so holds on GPIO 32 and above are
@@ -544,6 +544,7 @@ Host Lighting Protocol. Profiles name controls. The firmware resolves them
 against each board's own LED map, so one profile works across layouts.
 
 [hostlighting]: https://github.com/djGLiTCH/gp2040ce-hostlighting
+[1.2.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.0.0...v1.0.1
