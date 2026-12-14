@@ -19,7 +19,7 @@ Each run is on the board's clock, so a wait takes no real time.
 import pytest
 from gp2040ce_hostlighting import protocol as hl
 from gp2040ce_hostlighting import session as session_module
-from gp2040ce_hostlighting.testing import HELLO_EVENTS
+from gp2040ce_hostlighting.testing import HELLO_EVENTS, attach
 
 from hlp_spice2x import bridge, hlp
 
@@ -554,6 +554,21 @@ def test_a_returning_board_with_other_firmware_ends_the_run(monkeypatch):
         run_with(board, ON, after(board.unplug, DIM), after(back_without_stage, DIM), DIM,
                  reopen=returning(board))
     assert board.closed
+
+
+def test_a_board_that_returns_on_2_0_ends_the_run(monkeypatch):
+    """Test that a board that comes back on HLP 2.0 ends the run with the reason."""
+    monkeypatch.setattr(bridge, 'RECONNECT_SECONDS', 0.0)
+    board = Board()
+    attach(monkeypatch, board)
+
+    def back_on_2_0():
+        board.replug()
+        board.version = (2, 0)
+
+    with pytest.raises(hl.HostLightingIncompatibleError, match="protocol 2.0.*Update the board's firmware"):
+        run_with(board, ON, after(board.unplug, DIM), after(back_on_2_0, DIM), DIM, reopen=hlp.find_board)
+    assert board.closed and board.frames == [{0: RED}]
 
 
 def test_a_returning_board_is_resolved_through_its_page_3_again(monkeypatch):

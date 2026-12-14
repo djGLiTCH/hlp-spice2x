@@ -47,7 +47,7 @@ def test_the_probe_prints_a_board_and_finds_it_coherent(monkeypatch, capsys):
     attach(monkeypatch, board)
     assert hardware_probe.main(['']) == 0
     out = capsys.readouterr().out
-    assert 'HELLO: protocol 2.0, board ID 0011223344556677, reply queue limit 16' in out
+    assert 'HELLO: protocol 2.1, board ID 0011223344556677, reply queue limit 16' in out
     assert 'the bridge needs     nothing this board lacks' in out
     assert 'page 0, identity: Haute42 COSMOX M Ultra (v0.0.0-fake)' in out
     assert 'lights claimed by    nobody, claim generation 1' in out
@@ -80,6 +80,15 @@ def test_the_probe_passes_a_board_without_pages_2_and_4(monkeypatch, capsys):
     assert 'page 2, input modes: this firmware does not list the page' in out
     assert 'page 4, boot holds: this firmware does not list the page' in out
     assert 'the bridge needs     nothing this board lacks' in out and 'MISMATCH' not in out
+
+
+def test_the_probe_prints_boot_hold_pins_above_gpio_31(monkeypatch, capsys):
+    """Test that a hold by pins names every pin of page 4's 64-bit mask."""
+    board = m_ultra()
+    board.boot_holds.append(boot_hold_record(hl.BOOT_HOLD_WEB_CONFIGURATOR, pins=1 << 5 | 1 << 32 | 1 << 47))
+    attach(monkeypatch, board)
+    assert hardware_probe.main(['']) == 0
+    assert 'pins GP5 + GP32 + GP47   boots web configurator' in capsys.readouterr().out
 
 
 def test_the_probe_names_each_input_mode_category(monkeypatch, capsys):
@@ -207,7 +216,7 @@ def test_the_probe_with_no_board_says_where_to_get_firmware(monkeypatch, capsys)
     assert hardware_probe.main(['']) == 1
     out = capsys.readouterr().out
     assert 'OpenStickCommunity/GP2040-CE/releases' in out
-    assert 'releases/tag/HLP_v2.0' in out
+    assert 'releases/tag/HLP_v2.1' in out
 
 
 def test_the_table_checks_hold_for_a_coherent_board():

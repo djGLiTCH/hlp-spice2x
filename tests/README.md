@@ -15,10 +15,11 @@ This directory holds automated tests and hardware checks.
 The automated tests run under pytest and need no hardware. They show that the
 code does what it is meant to.
 
-The hardware checks need a board attached and take its lighting over while
-they run. They show that a board behaves as the protocol says. Run them after
-a change to staging, against a board that behaves unexpectedly, or to see
-what a board reports when implementing Host Lighting support in another host.
+The hardware checks need a board attached, on HLP 2.1 or a later 2.x version.
+They take its lighting over while they run, and show that a board behaves as
+the protocol says. Run them after a change to staging, against a board that
+behaves unexpectedly, or to see what a board reports when implementing Host
+Lighting support in another host.
 
 ## Running the automated tests
 
@@ -37,13 +38,13 @@ them, and importing one runs nothing.
 
 | File | What it covers |
 |---|---|
-| `test_capabilities.py` | What the bridge agrees to at connect: the major version, each capability it needs and each it can do without, `SET_KEYBOARD_MAPPING` and pages 2 and 4 among them, page 11 not read whichever buttons the keyboard interface sends as keys, the minor version gating nothing, the Summary and its white channel flag, and reading again only the pages whose change counter moved. |
+| `test_capabilities.py` | What the bridge agrees to at connect: HLP 2.1 or a later 2.x version, each capability it needs and each it can do without, `SET_KEYBOARD_MAPPING` and pages 2 and 4 among them, page 11 not read whichever buttons the keyboard interface sends as keys, the Summary and its white channel flag, and reading again only the pages whose change counter moved. |
 | `test_staging.py` | How a frame reaches the board's lights: control names by action, the case strip by kind, one light by index, raw ranges, the white channel, the order the passes are emitted in, and which report is answered. Also each control resolved through page 3, a name only page 3 gives, a name of page 3's other enums that names no control, and the startup checks that name controls the firmware or the board lacks or cannot light. |
 | `test_loop_resilience.py` | The run loop against a board that changes, is shared, or stops answering: the claim and its renewal, another application taking the lights over and giving them up, a lapsed claim, a takeover that ended, a configuration change, an unacknowledged frame, and a board that leaves the bus and returns, its page 3 names read again, or leaves again during its restart. |
 | `test_profile.py` | Profile parsing, channels and fixtures, the grouping the skeleton writes, the control names and the firmware's name for each, resolution through page 3, and frame resolution. |
 | `test_cli.py` | Argument handling, `--version`, the `--debug` log, `--list-boards`, fixtures in `--list-lights` and `--write-profile`, and the paths that exit before connecting. |
 | `test_spiceapi.py` | The Spice API client against the stub server: one RC4 keystream per connection, NUL framing across repeated calls, a light state that is not a number, and a game that closes the connection raising a ConnectionError, which the bridge treats as a normal ending. |
-| `test_device_errors.py` | Finding a board: the bridge's messages when no board, or more than one, can be chosen, the listing of the boards, and a frame or a run when the board goes away. |
+| `test_device_errors.py` | Finding a board: the bridge's messages when no board, or more than one, can be chosen, a board with an unsupported protocol version refused at startup and when it returns, the listing of the boards, and a frame or a run when the board goes away. |
 | `test_hardware_checks.py` | The hardware checks below, run against the model board: the probe, its table checks, its checks of pages 2 and 4 and the names it gives input mode groups, actions and light kinds, the whole lights check on the board's clock and its page 3 names, both checks on a board without `SET_KEYBOARD_MAPPING`, and the profiles the end-to-end and fixture checks write. |
 
 The protocol's transport, decoders, claim and `Session` are

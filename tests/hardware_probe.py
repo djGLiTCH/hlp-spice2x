@@ -18,9 +18,9 @@ application's lights.
 What is printed, in order:
 
 * HELLO carries the protocol version, the board ID and the capability bitmaps.
-  The bridge decides everything from the bitmaps, never from the minor
-  version. A profile or a script binds to the board ID, since device paths
-  change with USB ports.
+  The bridge needs HLP 2.1 or a later 2.x version, and decides everything
+  else from the bitmaps. A profile or a script binds to the board ID, since
+  device paths change with USB ports.
 * Page 0 is identity, the board label and firmware version.
 * Page 1 is state, which gives whether a host frame is shown, the holder, and
   the CONFIGURE settings in force.
@@ -319,7 +319,7 @@ def main(argv=None) -> int:
     found = hl.find_devices()
     print(f"{len(found)} Host Lighting interface(s) found")
     if not found:
-        print(hlp.no_interface())
+        print(hlp.no_board())
         return 1
 
     device = hlp.open_device(prefix)

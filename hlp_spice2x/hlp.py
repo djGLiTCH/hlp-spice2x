@@ -9,9 +9,10 @@
 """What the bridge needs of a GP2040-CE board's Host Lighting interface.
 
 The Host Lighting add-on exposes a vendor HID interface (usage page 0xFF47,
-usage 0x0002) carrying the Host Lighting Protocol (HLP) 2.0. Its fixed
-64-byte reports let host software drive the board's RGB LEDs live and read
-the board's lights and controls from its own configuration.
+usage 0x0002) carrying the Host Lighting Protocol (HLP). The bridge needs a
+board on HLP 2.1 or a later 2.x version. The interface's fixed 64-byte reports
+let host software drive the board's RGB LEDs live and read the board's lights
+and controls from its own configuration.
 
 The protocol itself is gp2040ce-hostlighting's. This module holds the
 bridge's own part: the names a profile uses for controls and kinds of light,
@@ -42,16 +43,15 @@ from gp2040ce_hostlighting.protocol import (ADDRESSING_ACTION, ADDRESSING_KIND, 
                                             PAGE_CONTROLS, PAGE_LIGHTS, PAGE_NAMES, PAGE_STATE, PAGE_SUMMARY, PIXEL_RGB,
                                             PIXEL_RGBW, USAGE_PROTOCOL_1, Hello, HostLightingBoardSelectionError,
                                             HostLightingDevice, HostLightingError, HostLightingIncompatibleError,
-                                            HostLightingMagicError, Requirements, find_other_majors, list_boards,
-                                            missing_capabilities, require_capabilities)
+                                            HostLightingMagicError, Requirements, find_devices, find_other_majors,
+                                            list_boards, missing_capabilities, require_capabilities)
 
-# The message for a run that finds no interface. The links name the GP2040-CE releases that carry Host Lighting and
-# the HLP v2.0 builds, which carry it until GP2040-CE 0.8.0 is released.
-NO_INTERFACE = ("no Host Lighting interface found. Connect a board with the add-on enabled. "
-                "Host Lighting is in GP2040-CE 0.8.0 and later, at "
-                "https://github.com/OpenStickCommunity/GP2040-CE/releases. If no 0.8.0 or later release is out yet, "
-                "the HLP v2.0 builds carry it for every board, at "
-                "https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.0")
+# Where to get firmware the bridge works with. The test builds are for use until GP2040-CE v0.8.0 is released.
+GET_FIRMWARE = ("A board needs GP2040-CE v0.8.0 or later, from "
+                "https://github.com/OpenStickCommunity/GP2040-CE/releases. Until v0.8.0 is released, use an HLP v2.1 "
+                "test build, from https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.1")
+# the message for a run that finds no interface
+NO_INTERFACE = f"no Host Lighting interface found. Connect a board with the add-on enabled. {GET_FIRMWARE}"
 # the message for an interface whose HELLO reply does not carry the protocol's magic
 NOT_HOST_LIGHTING = "handshake failed: this interface did not answer as a Host Lighting one"
 
@@ -181,7 +181,8 @@ def requirements(addressing=()) -> Requirements:
 def lacking(hello: Hello, addressing=()) -> list:
     """List what the bridge needs that a board's HELLO does not offer.
 
-    A host gates on HELLO's capability bitmaps and never on the minor version.
+    Only HELLO's capability bitmaps are read here. require_capabilities also
+    refuses a board with an unsupported protocol version.
 
     :param hello: the board's HELLO
     :param addressing: the addressing modes the profile stages by
@@ -345,42 +346,49 @@ class HostLightingCapabilities:
 
 
 def other_majors_note(usages: list) -> str:
-    """Say what was found on another protocol major, and what to do about it.
+    """Say what was found on another protocol major, and to update a board on 1.x.
 
     :param usages: the usages find_other_majors returned
     :return: a one-line note, empty when there were none
     """
-    if not usages:
-        return ''
-    note = (f"{len(usages)} Host Lighting interface(s) found speaking another protocol major, "
-            f"which this version does not drive.")
-    if USAGE_PROTOCOL_1 in usages:
-        note += (" Pre-release protocol 1.x firmware is one of them: update its firmware to an "
-                 "HLP 2.0 build, or use hlp-spice2x v0.3.0 with it.")
-    return note
+    notes = []
+    first = usages.count(USAGE_PROTOCOL_1)
+    others = len(usages) - first
+    if others:
+        notes.append(f"{others} Host Lighting interface(s) found on another protocol major, which this version refuses")
+    if first:
+        notes.append(f"{first} Host Lighting interface(s) found on the pre-release 1.x protocol, which this version "
+                     f"refuses. Update the board's firmware. {GET_FIRMWARE}")
+    return '. '.join(notes)
 
 
-def no_interface() -> str:
+def no_board() -> str:
     """Build the message for a run that found no board to drive.
 
-    :return: NO_INTERFACE, with a note on boards of another major where there are any
+    The library logs a warning with the reason for each interface it refuses,
+    such as a board with an unsupported protocol version.
+
+    :return: how many interfaces were found and refused, else the note on boards
+        of another major, else NO_INTERFACE
     """
-    note = other_majors_note(find_other_majors())
-    return f"{note} {NO_INTERFACE}" if note else NO_INTERFACE
+    refused = len(find_devices())
+    if refused:
+        return f"{refused} Host Lighting interface(s) found, but none this version works with. {GET_FIRMWARE}"
+    return other_majors_note(find_other_majors()) or NO_INTERFACE
 
 
 def negotiate(device: HostLightingDevice, addressing=()) -> HostLightingCapabilities:
     """Learn what the board offers, once, before any streaming starts.
 
-    The major version is confirmed and the capability bitmaps are checked for
-    what the bridge uses. The minor version gates nothing.
+    The library refuses a board with an unsupported protocol version. The
+    capability bitmaps are then checked for what the bridge uses.
 
     :param device: an opened HostLightingDevice
     :param addressing: the addressing modes the profile stages by
     :return: the board's HostLightingCapabilities
-    :raises HostLightingIncompatibleError: on another major version, a board that
-        does not list something the bridge needs, or an interface that is not a
-        Host Lighting one
+    :raises HostLightingIncompatibleError: for a board with an unsupported
+        protocol version, a board that does not list something the bridge
+        needs, or an interface that is not a Host Lighting one
     """
     try:
         hello = device.hello()
@@ -404,13 +412,29 @@ def open_device(board_id_prefix: str = '') -> HostLightingDevice:
     except HostLightingBoardSelectionError as error:
         if not error.boards:
             if error.interfaces:
-                raise HostLightingError(str(error)) from None   # found, but none answered as a board
-            note = other_majors_note(list(error.other_majors))
-            raise HostLightingError(f"{note} {NO_INTERFACE}" if note else NO_INTERFACE) from None
+                # found, but none answered as a board the library works with
+                raise HostLightingError(f"{error}. {GET_FIRMWARE}") from None
+            raise HostLightingError(other_majors_note(list(error.other_majors)) or NO_INTERFACE) from None
         if not error.matched:
+            if error.interfaces > len(error.boards):
+                # the library's message names each board refused, which can be the one asked for
+                raise HostLightingError(f"{error}. {GET_FIRMWARE}") from None
             raise HostLightingError(f"no board matches ID prefix '{board_id_prefix}'") from None
         named = ', '.join(f"{board.board_id} ({board.board_label or '?'})" for board in error.matched)
         raise HostLightingError(f"multiple boards found: {named}. Select one with --board-id") from None
+
+
+def find_board(board_id: str) -> HostLightingDevice | None:
+    """Open a board that left the bus, by its whole board ID.
+
+    :param board_id: the HELLO board ID, as HELLO gives it
+    :return: an opened HostLightingDevice, or None while the board is not on the bus
+    :raises HostLightingIncompatibleError: when the board came back with an unsupported protocol version
+    """
+    try:
+        return library.find_board(board_id)
+    except HostLightingIncompatibleError as error:
+        raise HostLightingIncompatibleError(f"{error}. {GET_FIRMWARE}") from None
 
 
 def describe_boards() -> list:

@@ -98,8 +98,9 @@ that board. This boundary lets one profile work across layouts.
 ### Capabilities
 
 `HELLO` says which commands, pages, request flags, addressing modes, pixel
-formats and events a board implements. The bridge checks those. The minor
-version is printed and never compared.
+formats and events a board implements. The library refuses a board with a
+protocol version below 2.1, then checks what the board lists against what the
+bridge needs.
 
 ### The claim
 

@@ -33,9 +33,8 @@ profile. A profile names controls (`B1`, `S2`, `Up`) and not LED indexes. The
 bridge stages a colour by the control's name and the firmware resolves it to
 the LEDs that board has for it, so one profile works across board layouts.
 
-This version speaks HLP 2.0 only. A board on the pre-release 1.x protocol
-needs [hlp-spice2x v0.3.0][v0.3.0] or a firmware update. See
-[Protocol version](#protocol-version).
+The bridge requires a board on HLP 2.1 or a later 2.x version. See
+[Firmware](#firmware) and [Protocol version](#protocol-version).
 
 ## Example host implementation
 
@@ -58,9 +57,9 @@ The parts to read, in the order a host does them:
 
 What a host on this protocol does:
 
-- It gates on capabilities and never on the version. `HELLO` lists the
-  commands, pages, request flags, addressing modes, pixel formats and events
-  a board implements. The minor version decides nothing.
+- It requires HLP 2.1 or a later 2.x version, then gates on capabilities.
+  `HELLO` lists the commands, pages, request flags, addressing modes, pixel
+  formats and events a board implements.
 - It claims the board before driving it. The claim keeps applications sharing
   a board apart, and its generation lets the board refuse a host that has not
   yet seen a change of holder.
@@ -70,39 +69,45 @@ What a host on this protocol does:
   or controls do, and the Summary's change counters name the pages to read
   again.
 
-The protocol is specified in [docs/host-lighting.md][spec].
+The protocol is specified in [docs/host-lighting.md][spec] on GP2040-CE `main`,
+which can change with versions after GP2040-CE v0.8.0. The
+[copy in the HLP v2.1 test builds][spec-v2.1] is for HLP 2.1.
 
 ## Requirements
 
-- A GP2040-CE board running firmware with the Host Lighting add-on, enabled
-  in the web configurator under Configuration, Add-Ons Configuration, Host
-  Lighting. The add-on is in GP2040-CE 0.8.0 and later, and is off by
-  default. See [Firmware](#firmware).
+- A GP2040-CE board on HLP 2.1 or a later 2.x version. Enable the Host
+  Lighting add-on in the web configurator under Configuration, Add-Ons
+  Configuration, Host Lighting Configuration. See [Firmware](#firmware).
 - spice2x started with `-api PORT`, and with `-apipass PASS` where a password
   is wanted.
-- Python 3.14 or later, and [gp2040ce-hostlighting][hostlighting] 1.0 or
-  later, which pip installs from PyPI with the bridge. hidapi has no wheels
+- Python 3.14 or later, and [gp2040ce-hostlighting][hostlighting] 1.1.1
+  or later, which pip installs from PyPI with the bridge. hidapi has no wheels
   for Python 3.15 yet, so on 3.15 pip builds it from source, which needs a C
   compiler.
 
 ## Firmware
 
-Host Lighting is part of GP2040-CE from 0.8.0, merged upstream as
-[PR #1691][pr-1691]. A board needs GP2040-CE 0.8.0 or later, from the
-[GP2040-CE releases][gp2040-ce-releases], which have a UF2 for every board
-GP2040-CE supports.
+A board needs GP2040-CE v0.8.0 or later, from the
+[GP2040-CE releases][gp2040-ce-releases], with the Host Lighting add-on
+enabled. The add-on is off by default. Enable it in the web configurator.
 
-If no 0.8.0 or later release is out yet, use the [HLP v2.0 builds][hlp-v2.0]
-instead. They carry Host Lighting for every board, with flashing and setup
-instructions. Builds of the HLP v2.0 release candidates are not supported.
-
-Enable the add-on in the web configurator once the board runs one of them.
+Until GP2040-CE v0.8.0 is released, [HLP v2.1][hlp-v2.1] has test builds for
+every board. Only those builds have the add-on enabled by default. GP2040-CE
+v0.8.0 Beta 1 and Beta 2 and the HLP v2.0 builds have HLP 2.0, so the bridge
+refuses them.
 
 ## Protocol version
 
-The bridge speaks HLP 2.0. It finds a board by the protocol's USB usage, which
-carries the major version, and confirms the version with `HELLO`. It decides
-everything else from the capabilities the board lists.
+The bridge requires HLP 2.1 or a later 2.x version. It finds a board by the
+protocol's USB usage, which carries the major version, and reads the full
+version from `HELLO`.
+
+A board on HLP 2.0 or earlier is refused, and the message says to update its
+firmware. This includes a board on the pre-release 1.x protocol. A board that
+returns on HLP 2.0 during a run ends the run with the same message.
+
+The bridge decides everything else from the capabilities the board lists, so a
+later 2.x board is driven the same way.
 
 | The board lists | What the bridge does with it |
 |---|---|
@@ -114,18 +119,12 @@ everything else from the capabilities the board lists.
 | `SUBSCRIBE` and the `STATE_CHANGED` event | The bridge learns of a change on the board from an event. With or without them it reads page 1 at least once a second. |
 | The RGBW pixel format, on a chain the Summary flags as having a white channel | A white component in a profile colour is sent. |
 
-A later 2.x board is driven the same way, by what it lists.
-
-This version does not find firmware on the pre-release 1.x protocol. If such
-a board is attached, the bridge reports it. Update the board to an HLP 2.0
-build, or use hlp-spice2x v0.3.0 with it, which speaks v1.0 to v1.4.
-
 The bridge prints what it read at startup. This example is from a Haute42
-COSMOX M Ultra:
+COSMOX M Ultra Gen 2:
 
 ```
-board: Haute42|COSMOX M Ultra (v0.7.12-164-g9435e1e)
-board speaks HLP v2.0: 46 lights on 46 LEDs, renders at 40 Hz, GRB chain (white channel: no), state changes by event
+board: Haute42|COSMOX M Ultra Gen 2 (v0.8.0-Beta2-29-gf1690ff)
+board speaks HLP v2.1: 46 lights on 46 LEDs, renders at 40 Hz, GRB chain (white channel: no), state changes by event
 takeover: whole frame, 2000 ms keepalive, applying board brightness
 controls the board gives more than one light, all of which will be lit: L3, Up
 streaming at 40 fps (matching the board's render rate)
@@ -255,7 +254,7 @@ each form.
 | `--overlay` | Colour only the mapped controls and leave the rest animating. Without it the whole frame is taken and unmapped LEDs are off. |
 | `--full-brightness` | Ignore the board's configured brightness and render the colours the game asks for. |
 | `--fps N` | Poll rate. The default is the board's render rate, up to 120. Where the board states none it is 60. |
-| `--list-boards` | List the attached boards by factory ID, label, protocol version and firmware, then exit. Takes no board over and needs no game. |
+| `--list-boards` | List the attached boards by factory ID, label, protocol version and firmware, then exit. A board on HLP 2.0 or earlier is not listed, and a message says to update its firmware. Takes no board over and needs no game. |
 | `--board-id PREFIX` | Pick one of several connected boards by the prefix of its factory ID. `--list-boards` shows the IDs. |
 | `--dry-run` | Print frames and drive no board. The HID interface is not opened. |
 | `--timeout MS` | Keepalive timeout, 100 to 10000 ms, default 2000. The board restores its animations when it hears nothing from the host for this long. |
@@ -346,7 +345,6 @@ part: the control names, what it requires of a board and its messages.
 
 [gp2040-ce]: https://github.com/OpenStickCommunity/GP2040-CE
 [spice2x]: https://github.com/spice2x/spice2x.github.io
-[v0.3.0]: https://github.com/djGLiTCH/hlp-spice2x/releases/tag/v0.3.0
 [hostlighting]: https://github.com/djGLiTCH/gp2040ce-hostlighting
 [profiles-readme]: https://github.com/djGLiTCH/hlp-spice2x/blob/main/profiles/README.md
 [tests-readme]: https://github.com/djGLiTCH/hlp-spice2x/blob/main/tests/README.md
@@ -355,6 +353,6 @@ part: the control names, what it requires of a board and its messages.
 [licence]: https://github.com/djGLiTCH/hlp-spice2x/blob/main/LICENSE
 [licences]: https://github.com/djGLiTCH/hlp-spice2x/blob/main/LICENSES/GPL-3.0-or-later.txt
 [spec]: https://github.com/OpenStickCommunity/GP2040-CE/blob/main/docs/host-lighting.md
-[pr-1691]: https://github.com/OpenStickCommunity/GP2040-CE/pull/1691
+[spec-v2.1]: https://github.com/djGLiTCH/GP2040-CE/blob/HLP_v2.1/docs/host-lighting.md
 [gp2040-ce-releases]: https://github.com/OpenStickCommunity/GP2040-CE/releases
-[hlp-v2.0]: https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.0
+[hlp-v2.1]: https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.1

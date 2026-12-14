@@ -16,6 +16,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). While
 the major version is 0, a minor bump is where breaking changes go.
 
+## [Unreleased]
+
+This version needs a board on HLP 2.1 or a later 2.x version. HLP 2.1 sends the
+boot hold pins on page 4 as a 64-bit mask, so holds on GPIO 32 and above are
+complete.
+
+As an exception to semantic versioning, this is a minor version. HLP 2.0 was
+only in beta and test builds. The lighting commands and the pages the bridge
+reads are unchanged, so a profile needs no change.
+
+### Changed
+
+- A board on HLP 2.0 or earlier is refused, with a message that says to update
+  its firmware. A board that returns on HLP 2.0 during a run ends the run with
+  the same message.
+- GP2040-CE v0.8.0 Beta 1 and Beta 2 and the `HLP_v2.0` builds have HLP 2.0, so
+  the bridge refuses them.
+- gp2040ce-hostlighting 1.1.1 or later is required. It supports HLP 2.1, and
+  reports a board that returns with an unsupported protocol version.
+- Firmware links point at the GP2040-CE releases, and at the `HLP_v2.1` test
+  builds until GP2040-CE v0.8.0 is released. The README also links the
+  HLP 2.1 specification in those builds.
+- The message for a board on the pre-release 1.x protocol says to update its
+  firmware, and no longer offers hlp-spice2x v0.3.0.
+
+### Fixed
+
+- `--list-boards` said that no Host Lighting interface was found when every
+  attached board was refused. It now says how many were found, and where to get
+  firmware. The message for a board on the pre-release 1.x protocol is
+  corrected in the same way.
+
 ## [1.1.0] - 2026-11-24
 
 Profiles map RGB fixtures. A profile from 1.0 loads and runs as it did.

@@ -29,11 +29,10 @@ README and the run scripts.
 
 ## Requirements
 
-- A board running GP2040-CE 0.8.0 or later, with the Host Lighting add-on
-  enabled in the web configurator. The [GP2040-CE releases][gp2040-ce-releases]
-  carry it. While no 0.8.0 or later release is out, the
-  [HLP v2.0 builds][hlp-v2.0] carry it for every board, with flashing
-  instructions.
+- A board on HLP 2.1 or a later 2.x version, with the Host Lighting add-on
+  enabled in the web configurator. It needs [GP2040-CE][gp2040-ce-releases]
+  v0.8.0 or later. Until v0.8.0 is released, [HLP v2.1][hlp-v2.1] has test
+  builds for every board. Only those builds have the add-on enabled by default.
 - [Python][python] 3.14 or later. On Windows, leave the option to install the
   `py` launcher ticked.
 - An internet connection on the first run, so pip can fetch hidapi. The
@@ -59,16 +58,15 @@ from that list, for example `run-simulator.bat 4330303` or
 
 ## Expected output
 
-A run on a Haute42 COSMOX M Ultra Gen 2 on the HLP v2.0 build printed these
-lines:
+A run on a Haute42 COSMOX M Ultra Gen 2 on HLP 2.1 printed these lines:
 
 ```
-fake Spice API on port 49882
+fake Spice API on port 51224
 profile written to hardware_bridge_profile.json: 14 chase control(s), 30 strip light(s), one entry on Up[1]
 running the real entry point for 30s, then interrupting it
 
-board: Haute42|COSMOX M Ultra (v0.7.12-164-g9435e1e)
-board speaks HLP v2.0: 46 lights on 46 LEDs, renders at 40 Hz, GRB chain (white channel: no), state changes by event
+board: Haute42|COSMOX M Ultra Gen 2 (v0.8.0-Beta2-29-gf1690ff)
+board speaks HLP v2.1: 46 lights on 46 LEDs, renders at 40 Hz, GRB chain (white channel: no), state changes by event
 takeover: whole frame, 2000 ms keepalive, applying board brightness
 controls the board gives more than one light, all of which will be lit: L3, Up
 streaming at 40 fps (matching the board's render rate)
@@ -147,5 +145,5 @@ GitHub.
 [pypi]: https://pypi.org/project/hlp-spice2x/
 [hostlighting]: https://github.com/djGLiTCH/gp2040ce-hostlighting
 [gp2040-ce-releases]: https://github.com/OpenStickCommunity/GP2040-CE/releases
-[hlp-v2.0]: https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.0
+[hlp-v2.1]: https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.1
 [python]: https://www.python.org/downloads/

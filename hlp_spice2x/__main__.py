@@ -12,7 +12,7 @@ import logging
 import sys
 from importlib import metadata
 
-from gp2040ce_hostlighting.protocol import HostLightingError, find_board, find_other_majors
+from gp2040ce_hostlighting.protocol import HostLightingError, find_other_majors
 
 from . import __version__, bridge, hlp, profile as profile_module
 from .spiceapi import SpiceApiError, SpiceConnection
@@ -123,7 +123,7 @@ def list_boards() -> int:
     """Handle --list-boards, which needs no game and takes no board over."""
     boards = hlp.describe_boards()
     if not boards:
-        print(hlp.no_interface(), file=sys.stderr)
+        print(hlp.no_board(), file=sys.stderr)
         return 1
     width = max(len(board['label']) for board in boards)
     print(f"{len(boards)} board(s):")
@@ -204,7 +204,7 @@ def run_bridge(args) -> int:
     try:
         bridge.run(connection, profile, device=device, fps=args.fps, timeout_ms=args.timeout,
                    overlay=args.overlay, full_brightness=args.full_brightness,
-                   force=args.force, reopen=find_board)
+                   force=args.force, reopen=hlp.find_board)
     finally:
         # the run gives its claim on the lights up itself, which restores the animations
         if device is not None:

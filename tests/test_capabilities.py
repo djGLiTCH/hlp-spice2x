@@ -8,8 +8,8 @@
 
 """Test what the bridge agrees to at connect.
 
-A host confirms the protocol major and then gates on HELLO's capability
-bitmaps and on nothing else. The minor version decides nothing.
+The library refuses a board with an unsupported protocol version. A host then
+gates on HELLO's capability bitmaps and on nothing else.
 """
 import dataclasses
 
@@ -28,7 +28,7 @@ RED = (255, 0, 0)
 PROFILE = {'P1 Button 1': (('button', T['B1']), RED)}
 # HELLO as the protocol reference's worked example gives it, captured from a Haute42 COSMOX with
 # keyboard mapping changes off, as they are by default, so SET_KEYBOARD_MAPPING (0x34) is not listed
-HELLO = bytes.fromhex('81 41 00 47 50 48 4c 02 00 433031343539302E 10 7f'
+HELLO = bytes.fromhex('81 41 00 47 50 48 4c 02 01 433031343539302E 10 7f'
                       '3e 00 0f 00 03 00 0f 00 00 00 00 00 00 00 03 00 1f 3f 00 00 f3 00 07 00 01 00 00 00'
                       ).ljust(64, b'\x00')
 
@@ -46,7 +46,7 @@ def run_against(board, profile=PROFILE, **kwargs):
     return '\n'.join(lines)
 
 
-def test_a_2_0_board_is_read_at_connect():
+def test_a_board_is_read_at_connect():
     """Test that negotiating reads the Summary, the lights and the controls under one token."""
     board = Board(lights=M_ULTRA_LIGHTS, controls=M_ULTRA_CONTROLS, colour_format=2)
     caps = hlp.negotiate(board.open(), {hl.ADDRESSING_ACTION})
@@ -54,7 +54,7 @@ def test_a_2_0_board_is_read_at_connect():
     assert (caps.led_extent, caps.led_limit, caps.render_hz) == (46, 100, 40)
     assert len(caps.lights) == 46 and len(caps.controls) == 21
     assert caps.white_channel and caps.host_white and caps.events
-    assert caps.summary_line() == ("board speaks HLP v2.0: 46 lights on 46 LEDs, renders at "
+    assert caps.summary_line() == ("board speaks HLP v2.1: 46 lights on 46 LEDs, renders at "
                                    "40 Hz, GRBW chain (white channel: yes), state changes by event")
 
 
@@ -133,12 +133,25 @@ def test_each_missing_capability_is_named():
         'command 0x03 (CLAIM)', 'request flag bit 1', 'page 12', 'addressing mode 6 (action)']
 
 
-@pytest.mark.parametrize('minor', [0, 1, 7, 255])
-def test_the_minor_version_gates_nothing(minor):
-    """Test that a board of any 2.x minor is driven by what it lists, not by its number."""
+@pytest.mark.parametrize('minor', [1, 2, 7, 255])
+def test_a_minor_version_from_2_1_gates_nothing(minor):
+    """Test that a board on 2.1 or a later 2.x version is driven by the capabilities it lists."""
     board = Board(version=(2, minor))
     assert f"HLP v2.{minor}" in run_against(board)
     assert board.frames == [{4: RED}]
+
+
+def test_a_2_0_board_is_refused_and_told_to_update():
+    """Test that a board on HLP 2.0 is sent nothing after HELLO, and that --force claims nothing on it."""
+    board = Board(version=(2, 0))
+    with pytest.raises(hl.HostLightingIncompatibleError) as caught:
+        hlp.negotiate(board.open())
+    assert 'protocol 2.0' in str(caught.value) and 'needs 2.1 or a later 2.x version' in str(caught.value)
+    assert "Update the board's firmware" in str(caught.value)
+    assert [request[0] for request in board.requests] == [hl.CMD_HELLO]
+    with pytest.raises(hl.HostLightingIncompatibleError):
+        run_against(board, force=True)
+    assert not board.sent(hl.CMD_CLAIM) and not board.frames
 
 
 @pytest.mark.parametrize('major', [0, 1, 3])
@@ -152,7 +165,7 @@ def test_another_major_is_refused_and_says_both_versions(major):
     board = Board(version=(major, 4))
     with pytest.raises(hl.HostLightingIncompatibleError) as caught:
         hlp.negotiate(board.open())
-    assert f"protocol {major}.4" in str(caught.value) and 'speaks 2.x' in str(caught.value)
+    assert f"protocol {major}.4" in str(caught.value) and 'needs 2.1 or a later 2.x version' in str(caught.value)
     assert [request[0] for request in board.requests] == [hl.CMD_HELLO]
 
 
