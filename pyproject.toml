@@ -22,7 +22,7 @@ authors = [
     {name = "Jacob Simpson"},
 ]
 requires-python = ">=3.14"
-dependencies = ["gp2040ce-hostlighting>=1.1.1"]
+dependencies = ["gp2040ce-hostlighting>=1.2.0"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",

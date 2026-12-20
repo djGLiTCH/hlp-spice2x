@@ -556,18 +556,18 @@ def test_a_returning_board_with_other_firmware_ends_the_run(monkeypatch):
     assert board.closed
 
 
-def test_a_board_that_returns_on_2_0_ends_the_run(monkeypatch):
-    """Test that a board that comes back on HLP 2.0 ends the run with the reason."""
+def test_a_board_that_returns_on_an_older_version_ends_the_run(monkeypatch):
+    """Test that a board that comes back below v1.0 ends the run with the reason."""
     monkeypatch.setattr(bridge, 'RECONNECT_SECONDS', 0.0)
     board = Board()
     attach(monkeypatch, board)
 
-    def back_on_2_0():
+    def back_on_0_9():
         board.replug()
-        board.version = (2, 0)
+        board.version = (0, 9)
 
-    with pytest.raises(hl.HostLightingIncompatibleError, match="protocol 2.0.*Update the board's firmware"):
-        run_with(board, ON, after(board.unplug, DIM), after(back_on_2_0, DIM), DIM, reopen=hlp.find_board)
+    with pytest.raises(hl.HostLightingIncompatibleError, match="protocol 0.9.*Update the board's firmware"):
+        run_with(board, ON, after(board.unplug, DIM), after(back_on_0_9, DIM), DIM, reopen=hlp.find_board)
     assert board.closed and board.frames == [{0: RED}]
 
 

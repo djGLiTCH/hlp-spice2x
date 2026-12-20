@@ -26,7 +26,7 @@ from gp2040ce_hostlighting import claim, protocol, session
 from gp2040ce_hostlighting.protocol import (ACTION_NONE, ADDRESSING_ACTION, ADDRESSING_KIND, KIND_BUTTON,
                                             NAMES_GPIO_ACTION, PIN_NONE)
 from gp2040ce_hostlighting.testing import (ModelBoard, control_record, fake_device, light_record, name_record,
-                                           summary_record)
+                                           reactive_led_record, summary_record)
 
 from hlp_spice2x import bridge, hlp
 
@@ -127,7 +127,7 @@ class Board(ModelBoard):
 
     def __init__(self, lights=PLAIN_LIGHTS, controls=None, colour_format=0, white_channel=None,
                  render_hz=40, led_extent=None, led_limit=100, label='Fake Board',
-                 firmware='v0.0.0-fake', board_id='0011223344556677', **hello):
+                 firmware='v0.0.0-fake', board_id='0011223344556677', reactive_leds=(), **hello):
         """Describe the board and what its firmware offers.
 
         :param lights: the board's lights in ordinal order, as (name, first LED)
@@ -146,9 +146,13 @@ class Board(ModelBoard):
         :param label: the board label reported on page 0
         :param firmware: the firmware version reported on page 0
         :param board_id: the factory board ID as hex, reported by HELLO
+        :param reactive_leds: the board's reactive LEDs in ordinal order, as
+            (pin, control name), by default none, as on a board without the
+            Reactive LED add-on
         :param hello: ModelBoard's HELLO attributes, `drop` and `reject`, by name
         """
         super().__init__()
+        self.reactive_leds = [reactive_led_record(pin, control_of(name)[1]) for pin, name in reactive_leds]
         for name, value in hello.items():
             if name not in HELLO_ATTRIBUTES + ('drop', 'reject'):
                 raise TypeError(f"Board has no attribute {name!r} to set")

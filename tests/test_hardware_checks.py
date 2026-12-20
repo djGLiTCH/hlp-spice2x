@@ -47,7 +47,7 @@ def test_the_probe_prints_a_board_and_finds_it_coherent(monkeypatch, capsys):
     attach(monkeypatch, board)
     assert hardware_probe.main(['']) == 0
     out = capsys.readouterr().out
-    assert 'HELLO: protocol 2.1, board ID 0011223344556677, reply queue limit 16' in out
+    assert 'HELLO: protocol 1.0, board ID 0011223344556677, reply queue limit 16' in out
     assert 'the bridge needs     nothing this board lacks' in out
     assert 'page 0, identity: Haute42 COSMOX M Ultra (v0.0.0-fake)' in out
     assert 'lights claimed by    nobody, claim generation 1' in out
@@ -67,18 +67,38 @@ def test_the_probe_prints_a_board_and_finds_it_coherent(monkeypatch, capsys):
     assert 'S1 + S2 + Up             boots UF2 bootloader' in out
     assert 'B1                       boots PS4 (4)' in out
     assert ' ms, as the bridge reads it before each claim' in out
-    assert out.count('coherent') == 7 and 'MISMATCH' not in out
+    assert 'page 14, reactive LEDs: 0 record(s)' in out
+    assert out.count('coherent') == 9 and 'MISMATCH' not in out
     assert {request[0] for request in board.requests} == {hl.CMD_HELLO, hl.CMD_GET_PAGE}
     assert board.closed
 
 
-def test_the_probe_passes_a_board_without_pages_2_and_4(monkeypatch, capsys):
-    """Test that the probe, as the bridge, needs neither the input modes nor the boot holds."""
-    attach(monkeypatch, m_ultra(pages=HELLO_PAGES - {hl.PAGE_INPUT_MODES, hl.PAGE_BOOT_HOLDS}))
+def test_the_probe_lists_a_boards_reactive_leds(monkeypatch, capsys):
+    """Test that page 14 is printed one LED per line, named as a profile names its control, and checked."""
+    board = m_ultra(reactive_leds=[(15, 'B1'), (22, 'B2')])
+    attach(monkeypatch, board)
+    assert hardware_probe.main(['']) == 0
+    out = capsys.readouterr().out
+    assert 'page 14, reactive LEDs: 2 record(s)' in out
+    assert ('#0   GP15  B1         pressed REACTIVE_LED_STATIC_ON, released REACTIVE_LED_STATIC_OFF'
+            in out)
+    assert '#1   GP22  B2         pressed' in out
+    assert 'check: 2 reactive LEDs, 2 records: coherent' in out
+    assert 'check: HELLO lists addressing modes 8 and 9: coherent' in out
+    assert '46 lights on 46 LEDs, 2 reactive LEDs' in out
+    assert 'MISMATCH' not in out
+    assert {request[0] for request in board.requests} == {hl.CMD_HELLO, hl.CMD_GET_PAGE}
+
+
+def test_the_probe_passes_a_board_without_pages_2_4_and_14(monkeypatch, capsys):
+    """Test that the probe, as the bridge, needs no input modes, boot holds or reactive LEDs."""
+    attach(monkeypatch, m_ultra(pages=HELLO_PAGES - {hl.PAGE_INPUT_MODES, hl.PAGE_BOOT_HOLDS,
+                                                     hl.PAGE_REACTIVE_LEDS}))
     assert hardware_probe.main(['']) == 0
     out = capsys.readouterr().out
     assert 'page 2, input modes: this firmware does not list the page' in out
     assert 'page 4, boot holds: this firmware does not list the page' in out
+    assert 'page 14, reactive LEDs: this firmware does not list the page' in out
     assert 'the bridge needs     nothing this board lacks' in out and 'MISMATCH' not in out
 
 
@@ -211,12 +231,11 @@ def test_the_probe_exits_non_zero_when_the_tables_disagree(monkeypatch, capsys):
 
 
 def test_the_probe_with_no_board_says_where_to_get_firmware(monkeypatch, capsys):
-    """Test that an empty enumeration fails and points at the firmware builds."""
+    """Test that an empty enumeration fails and points at the firmware."""
     attach(monkeypatch)
     assert hardware_probe.main(['']) == 1
     out = capsys.readouterr().out
     assert 'OpenStickCommunity/GP2040-CE/releases' in out
-    assert 'releases/tag/HLP_v2.1' in out
 
 
 def test_the_table_checks_hold_for_a_coherent_board():
@@ -236,7 +255,7 @@ def test_the_probe_finds_a_board_with_a_light_on_a_hall_effect_trigger_coherent(
     assert 'B1         x1   #0@LED4+1 on HE3' in out
     assert 'HE3    action 5    B1         lit' in out
     assert 'PCF1   action 7    B3         unlit' in out
-    assert out.count('coherent') == 7 and 'MISMATCH' not in out
+    assert out.count('coherent') == 9 and 'MISMATCH' not in out
 
 
 def test_a_lit_control_with_no_light_behind_it_is_a_mismatch():

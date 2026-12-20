@@ -9,17 +9,19 @@
 """What the bridge needs of a GP2040-CE board's Host Lighting interface.
 
 The Host Lighting add-on exposes a vendor HID interface (usage page 0xFF47,
-usage 0x0002) carrying the Host Lighting Protocol (HLP). The bridge needs a
-board on HLP 2.1 or a later 2.x version. The interface's fixed 64-byte reports
-let host software drive the board's RGB LEDs live and read the board's lights
-and controls from its own configuration.
+usage 0x0001) carrying the Host Lighting Protocol (HLP). The bridge needs a
+board on HLP v1.0 or a later 1.x version. The usage is the protocol's major
+version, so the bridge counts a board on another major and never opens it.
+The interface's fixed 64-byte reports let host software drive the board's RGB
+LEDs and reactive LEDs live, and read the board's lights and controls from its
+own configuration.
 
 The protocol itself is gp2040ce-hostlighting's. This module holds the
 bridge's own part: the names a profile uses for controls and kinds of light,
 what the bridge requires of a board, the capability view the bridge asks its
 questions of, and the bridge's messages for finding a board.
 
-The bridge reads six pages:
+The bridge reads seven pages:
 
 * page 0 (identity) gives the board label and firmware version, for display.
 * page 1 (state) gives whether a host frame is shown, the holder and the
@@ -35,21 +37,25 @@ The bridge reads six pages:
 * page 10 (controls) lists every control with an action, lit or not. It is
   the only page that can say a control does not exist.
 * page 12 (lights) lists every light, with its LEDs, kind and owning action.
+* page 14 (reactive LEDs) lists every reactive LED with its pin and action. The
+  bridge lights them with their controls where the board lists staging by
+  reactive LED action. A board without any is sent nothing for them.
 """
 from gp2040ce_hostlighting import protocol as library
 from gp2040ce_hostlighting.cache import ConfigurationCache
-from gp2040ce_hostlighting.protocol import (ADDRESSING_ACTION, ADDRESSING_KIND, CMD_CLAIM, CMD_CLEAR, CMD_CONFIGURE,
-                                            CMD_GET_PAGE, CMD_HELLO, CMD_STAGE, CMD_SUBSCRIBE, EVENT_STATE_CHANGED,
-                                            PAGE_CONTROLS, PAGE_LIGHTS, PAGE_NAMES, PAGE_STATE, PAGE_SUMMARY, PIXEL_RGB,
-                                            PIXEL_RGBW, USAGE_PROTOCOL_1, Hello, HostLightingBoardSelectionError,
+from gp2040ce_hostlighting.protocol import (ADDRESSING_ACTION, ADDRESSING_KIND, ADDRESSING_REACTIVE_LED_ACTION,
+                                            CMD_CLAIM, CMD_CLEAR, CMD_CONFIGURE, CMD_GET_PAGE, CMD_HELLO, CMD_STAGE,
+                                            CMD_SUBSCRIBE, EVENT_STATE_CHANGED, PAGE_CONTROLS, PAGE_LIGHTS, PAGE_NAMES,
+                                            PAGE_REACTIVE_LEDS, PAGE_STATE, PAGE_SUMMARY, PIXEL_RGB,
+                                            PIXEL_RGBW, Hello, HostLightingBoardSelectionError,
                                             HostLightingDevice, HostLightingError, HostLightingIncompatibleError,
                                             HostLightingMagicError, Requirements, find_devices, find_other_majors,
                                             list_boards, missing_capabilities, require_capabilities)
 
-# Where to get firmware the bridge works with. The test builds are for use until GP2040-CE v0.8.0 is released.
+# Where to get firmware the bridge works with. The HLP v1.0 builds are for use until GP2040-CE v0.8.0 is released.
 GET_FIRMWARE = ("A board needs GP2040-CE v0.8.0 or later, from "
-                "https://github.com/OpenStickCommunity/GP2040-CE/releases. Until v0.8.0 is released, use an HLP v2.1 "
-                "test build, from https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.1")
+                "https://github.com/OpenStickCommunity/GP2040-CE/releases. Until v0.8.0 is released, use an HLP v1.0 "
+                "build, from https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v1.0")
 # the message for a run that finds no interface
 NO_INTERFACE = f"no Host Lighting interface found. Connect a board with the add-on enabled. {GET_FIRMWARE}"
 # the message for an interface whose HELLO reply does not carry the protocol's magic
@@ -61,6 +67,7 @@ STATE_GROUPS = 0x07             # State, Holder, Settings
 SUMMARY_GROUPS = 0x03           # Summary, Changes
 CONTROL_GROUPS = 0x01           # key, action, flags
 LIGHT_GROUPS = 0x07             # LEDs, kind and flags, owner pin and action
+REACTIVE_LED_GROUPS = 0x01      # pin, action and flags
 IDENTITY_LABEL = 0              # page 0 group bits
 IDENTITY_FIRMWARE = 3
 
@@ -107,9 +114,10 @@ REQUIRED = Requirements(commands=frozenset({CMD_HELLO, CMD_GET_PAGE, CMD_CLAIM, 
                         pages=frozenset({PAGE_STATE, PAGE_NAMES, PAGE_SUMMARY, PAGE_LIGHTS}),
                         pixel_formats=frozenset({PIXEL_RGB}))
 # the groups the bridge reads of each configuration page it keeps
-CACHE_MASKS = {PAGE_SUMMARY: SUMMARY_GROUPS, PAGE_CONTROLS: CONTROL_GROUPS, PAGE_LIGHTS: LIGHT_GROUPS}
-# the configuration pages the bridge keeps beside the Summary
-CACHE_PAGES = frozenset({PAGE_CONTROLS, PAGE_LIGHTS})
+CACHE_MASKS = {PAGE_SUMMARY: SUMMARY_GROUPS, PAGE_CONTROLS: CONTROL_GROUPS, PAGE_LIGHTS: LIGHT_GROUPS,
+               PAGE_REACTIVE_LEDS: REACTIVE_LED_GROUPS}
+# the configuration pages the bridge keeps beside the Summary, each read only where the board lists it
+CACHE_PAGES = frozenset({PAGE_CONTROLS, PAGE_LIGHTS, PAGE_REACTIVE_LEDS})
 
 
 def control_name(control, names=None) -> str:
@@ -210,7 +218,7 @@ class HostLightingCapabilities:
 
         :param hello: the board's HELLO, or None for no board
         :param cache: the ConfigurationCache to ask, by default one keeping the
-            Summary, Controls and Lights groups the bridge reads
+            Summary, Controls, Lights and Reactive LEDs groups the bridge reads
         :param names: page 3's names, as read_names() returns them, or None until read
         """
         self.hello = hello
@@ -251,6 +259,21 @@ class HostLightingCapabilities:
     def controls(self):
         """The Controls page's records, or None where the board has no Controls page."""
         return self.cache.controls if self.cache is not None else None
+
+    @property
+    def reactive_leds(self) -> tuple:
+        """The Reactive LEDs page's records, empty until read or where the board has no such page."""
+        return (self.cache.reactive_leds or ()) if self.cache is not None else ()
+
+    @property
+    def reactive(self) -> bool:
+        """Whether a frame stages the reactive LEDs by action, with the lights of each action.
+
+        The board has to list staging by reactive LED action and have a
+        reactive LED. A board without one is sent no reports for them.
+        """
+        return (self.connected and ADDRESSING_REACTIVE_LED_ACTION in self.hello.addressing_modes
+                and bool(self.reactive_leds))
 
     @property
     def connected(self) -> bool:
@@ -306,6 +329,20 @@ class HostLightingCapabilities:
             return []
         return [record for record in self.lights if record.ordinal in reached]
 
+    def reactive_leds_of(self, control) -> list:
+        """List the reactive LEDs a frame lights through a control, in ordinal order.
+
+        Only a control staged by action reaches reactive LEDs, and only where
+        the frame stages them.
+
+        :param control: the (addressing, value) a control is staged by, as resolved on this board
+        :return: the page 14 records STAGE by reactive LED action reaches, or an empty list
+        """
+        if not self.reactive or control[0] != ADDRESSING_ACTION:
+            return []
+        reached = self.cache.reactive_leds_reached(ADDRESSING_REACTIVE_LED_ACTION, control[1]) or ()
+        return [record for record in self.reactive_leds if record.ordinal in reached]
+
     def lacks_control(self, control) -> bool:
         """Say whether the Controls page shows the board has no such control.
 
@@ -324,11 +361,12 @@ class HostLightingCapabilities:
 
         :param device: an opened HostLightingDevice
         :param attempts: how many times to start over before giving up
-        :return: True if the Lights or the Controls page was read again, or a
-            Summary field changed
+        :return: True if the Lights, Controls or Reactive LEDs page was read
+            again, or a Summary field changed
         :raises HostLightingError: if the configuration keeps changing under the reads
         """
-        return bool(self.cache.refresh(device, attempts) & {PAGE_SUMMARY, PAGE_CONTROLS, PAGE_LIGHTS})
+        return bool(self.cache.refresh(device, attempts) & {PAGE_SUMMARY, PAGE_CONTROLS, PAGE_LIGHTS,
+                                                            PAGE_REACTIVE_LEDS})
 
     def summary_line(self) -> str:
         """Name the protocol version and what the board reported, for the startup line.
@@ -338,28 +376,25 @@ class HostLightingCapabilities:
         if not self.connected:
             return "no board: running without one, so nothing was read"
         chain = LED_FORMAT_NAMES.get(self.summary.colour_format if self.summary else None, 'unknown')
-        offers = [f"{len(self.lights)} lights on {self.led_extent} LEDs",
-                  f"renders at {self.render_hz} Hz" if self.render_hz else 'render rate unstated',
-                  f"{chain} chain (white channel: {'yes' if self.white_channel else 'no'})",
-                  'state changes by event' if self.events else 'state changes by poll']
+        offers = [f"{len(self.lights)} lights on {self.led_extent} LEDs"]
+        if self.reactive_leds:
+            offers.append(f"{len(self.reactive_leds)} reactive LED{'' if len(self.reactive_leds) == 1 else 's'}")
+        offers += [f"renders at {self.render_hz} Hz" if self.render_hz else 'render rate unstated',
+                   f"{chain} chain (white channel: {'yes' if self.white_channel else 'no'})",
+                   'state changes by event' if self.events else 'state changes by poll']
         return f"board speaks HLP v{self.hello.major}.{self.hello.minor}: {', '.join(offers)}"
 
 
 def other_majors_note(usages: list) -> str:
-    """Say what was found on another protocol major, and to update a board on 1.x.
+    """Say how many interfaces were found on another protocol major, and what to update.
 
     :param usages: the usages find_other_majors returned
     :return: a one-line note, empty when there were none
     """
-    notes = []
-    first = usages.count(USAGE_PROTOCOL_1)
-    others = len(usages) - first
-    if others:
-        notes.append(f"{others} Host Lighting interface(s) found on another protocol major, which this version refuses")
-    if first:
-        notes.append(f"{first} Host Lighting interface(s) found on the pre-release 1.x protocol, which this version "
-                     f"refuses. Update the board's firmware. {GET_FIRMWARE}")
-    return '. '.join(notes)
+    if not usages:
+        return ''
+    return (f"{len(usages)} Host Lighting interface(s) found on another protocol major, which this version does not "
+            f"support. Update the board's firmware or hlp-spice2x. {GET_FIRMWARE}")
 
 
 def no_board() -> str:
@@ -419,7 +454,10 @@ def open_device(board_id_prefix: str = '') -> HostLightingDevice:
             if error.interfaces > len(error.boards):
                 # the library's message names each board refused, which can be the one asked for
                 raise HostLightingError(f"{error}. {GET_FIRMWARE}") from None
-            raise HostLightingError(f"no board matches ID prefix '{board_id_prefix}'") from None
+            # a board of another major is never opened, so its ID is unknown and it can be the one asked for
+            note = other_majors_note(find_other_majors())
+            raise HostLightingError(f"no board matches ID prefix '{board_id_prefix}'"
+                                    f"{'. ' + note if note else ''}") from None
         named = ', '.join(f"{board.board_id} ({board.board_label or '?'})" for board in error.matched)
         raise HostLightingError(f"multiple boards found: {named}. Select one with --board-id") from None
 

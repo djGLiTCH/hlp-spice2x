@@ -18,7 +18,7 @@ application's lights.
 What is printed, in order:
 
 * HELLO carries the protocol version, the board ID and the capability bitmaps.
-  The bridge needs HLP 2.1 or a later 2.x version, and decides everything
+  The bridge needs HLP v1.0 or a later 1.x version, and decides everything
   else from the bitmaps. A profile or a script binds to the board ID, since
   device paths change with USB ports.
 * Page 0 is identity, the board label and firmware version.
@@ -37,6 +37,9 @@ What is printed, in order:
   control's lights in the order they appear here.
 * Page 10 is the Controls page, with one record per control carrying an
   action, lit or not. A control it leaves out does not exist on the board.
+* Page 14 lists the reactive LEDs, each with its pin, the control it follows
+  and what it shows while pressed and released. The bridge lights each one with
+  the control it follows.
 * Page 2 lists the input modes, with the web configurator's group for each,
   whether SET_INPUT_MODE accepts it, its lighting interface and its use of the
   USB host peripheral. A group the probe does not know is shown by its value.
@@ -47,8 +50,8 @@ What is printed, in order:
   The bridge does not read it.
 
 The two tables are then checked against the Summary's counts and against each
-other, and pages 2 and 4 against page 1 and each other. The probe exits
-non-zero if a check fails.
+other, page 14 against the Summary's total and HELLO, and pages 2 and 4
+against page 1 and each other. The probe exits non-zero if a check fails.
 
 `hlp-caps` in gp2040ce-hostlighting prints every page and field the protocol
 has. This prints the ones the bridge reads, as the bridge reads them, and pages
@@ -75,6 +78,8 @@ BOOT_KINDS = {hl.BOOT_HOLD_WEB_CONFIGURATOR: 'web configurator', hl.BOOT_HOLD_UF
 CATEGORIES = {hl.INPUT_MODE_CATEGORY_PRIMARY: 'primary', hl.INPUT_MODE_CATEGORY_MINI: 'console mini',
               hl.INPUT_MODE_CATEGORY_SONY: 'Sony', hl.INPUT_MODE_CATEGORY_NINTENDO: 'Nintendo',
               hl.INPUT_MODE_CATEGORY_MICROSOFT: 'Microsoft'}
+# page 8's Reactive LEDs group
+REACTIVE_LED_TOTAL = 0x04
 
 
 def light_mark(record) -> str:
@@ -194,6 +199,31 @@ def describe_controls(records, names=None) -> None:
         print(f"   {key_name(record.input.key):6} action {record.input.action:<4} "
               f"{action_name(record.input.action, names):10} {'lit' if record.input.lit else 'unlit'}"
               f"{' (duplicate)' if record.input.duplicated else ''}")
+
+
+def describe_reactive_leds(records, names=None) -> None:
+    """Print page 14 one reactive LED per line: its pin, the control it follows and its modes."""
+    modes = (names or {}).get('ReactiveLEDMode', {})
+    print(f"\npage {hl.PAGE_REACTIVE_LEDS}, reactive LEDs: {len(records)} record(s)")
+    for record in records:
+        output = record.output
+        down, up = (modes.get(mode, f"mode {mode}") for mode in (record.modes.down, record.modes.up))
+        print(f"   #{record.ordinal:<3} GP{output.pin:<3} {action_name(output.action, names):10} "
+              f"pressed {down}, released {up}{' (shares an earlier LED output)' if output.shared else ''}")
+
+
+def check_reactive_leds(total, records, hello) -> list:
+    """Check page 14 against the Summary's total, and that HELLO lists staging by reactive LED and its action.
+
+    :param total: the Summary's Reactive LEDs total
+    :param records: every page 14 record
+    :param hello: the board's HELLO
+    :return: (what was checked, whether it held) for each check made
+    """
+    listed = {hl.ADDRESSING_REACTIVE_LED, hl.ADDRESSING_REACTIVE_LED_ACTION} <= hello.addressing_modes
+    return [(f"{total} reactive LEDs, {len(records)} records", total == len(records)),
+            (f"HELLO {'lists' if listed else 'does not list'} addressing modes {hl.ADDRESSING_REACTIVE_LED} and "
+             f"{hl.ADDRESSING_REACTIVE_LED_ACTION}", listed)]
 
 
 def check_tables(summary, controls, lights) -> list:
@@ -351,6 +381,13 @@ def main(argv=None) -> int:
         else:
             describe_controls(caps.controls, names)
             coherent = report_checks(check_tables(caps.summary, caps.controls, caps.lights))
+        if hl.PAGE_REACTIVE_LEDS in hello.pages:
+            leds = device.read_table(hl.PAGE_REACTIVE_LEDS).records
+            describe_reactive_leds(leds, names)
+            total = device.read_record(hl.PAGE_SUMMARY, REACTIVE_LED_TOTAL).records[0].reactive_leds.total
+            coherent = report_checks(check_reactive_leds(total, leds, hello)) and coherent
+        else:
+            print(f"\npage {hl.PAGE_REACTIVE_LEDS}, reactive LEDs: this firmware does not list the page")
         modes = ()
         if hl.PAGE_INPUT_MODES in hello.pages:
             modes = device.read_table(hl.PAGE_INPUT_MODES).records

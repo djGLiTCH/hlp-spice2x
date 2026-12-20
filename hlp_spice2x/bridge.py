@@ -24,11 +24,11 @@ import time
 from gp2040ce_hostlighting.claim import ClaimState
 from gp2040ce_hostlighting.frames import Frame, publish_frame
 from gp2040ce_hostlighting.protocol import (ADDRESSING_ACTION, ADDRESSING_KIND, ADDRESSING_LED_RUN, ADDRESSING_LIGHT,
-                                            PAGE_CONTROLS, PAGE_IDENTITY, PAGE_LIGHTS, PAGE_NAMES, PAGE_SUMMARY,
-                                            PIXEL_RGB,
-                                            PIXEL_RGBW, TAKEOVER_OVERLAY, TAKEOVER_WHOLE_FRAME,
-                                            HostLightingClaimedError, HostLightingDisconnectedError,
-                                            HostLightingError, HostLightingIncompatibleError, HostLightingMagicError,
+                                            ADDRESSING_REACTIVE_LED_ACTION, PAGE_CONTROLS, PAGE_IDENTITY, PAGE_LIGHTS,
+                                            PAGE_NAMES, PAGE_REACTIVE_LEDS, PAGE_SUMMARY, PIXEL_RGB, PIXEL_RGBW,
+                                            TAKEOVER_OVERLAY, TAKEOVER_WHOLE_FRAME, HostLightingClaimedError,
+                                            HostLightingDisconnectedError, HostLightingError,
+                                            HostLightingIncompatibleError, HostLightingMagicError,
                                             HostLightingRejectedError, HostLightingUnansweredError, Settings,
                                             require_capabilities, subtractive_white)
 from gp2040ce_hostlighting.session import Session
@@ -50,7 +50,7 @@ RECONNECT_SECONDS = 1.0
 # controls by name, then single lights. Raw LED runs go after all of them.
 ENTRY_PASSES = (ADDRESSING_KIND, ADDRESSING_ACTION, ADDRESSING_LIGHT)
 # the pages whose change re-resolves the profile
-RESOLVED_FROM = frozenset({PAGE_SUMMARY, PAGE_CONTROLS, PAGE_LIGHTS})
+RESOLVED_FROM = frozenset({PAGE_SUMMARY, PAGE_CONTROLS, PAGE_LIGHTS, PAGE_REACTIVE_LEDS})
 
 
 class _ReportLines(logging.Handler):
@@ -72,7 +72,7 @@ def not_reported(record: logging.LogRecord) -> bool:
     return not getattr(record, 'reported', False)
 
 
-def frame_for(frame, staging) -> Frame:
+def frame_for(frame, staging, reactive_leds=False) -> Frame:
     """Turn a resolved frame into the library's Frame, in the staging order the bridge keeps.
 
     The passes are emitted in a fixed order that must be kept. They all write
@@ -80,11 +80,18 @@ def frame_for(frame, staging) -> Frame:
     and a control name reach every light carrying them. A target naming one
     light or a raw LED run is staged after them, so it wins.
 
+    With reactive_leds, a control name also stages the reactive LEDs of its
+    action, each at the brightest channel of the colour. The level is taken
+    before any white conversion, so it is the same on every chain. The reactive
+    LEDs no control names keep reacting to their buttons.
+
     :param frame: a resolved frame
     :param staging: how each target reaches the board's lights, from staging_for
+    :param reactive_leds: whether to stage the reactive LEDs by action too, as
+        HostLightingCapabilities.reactive says
     :return: the Frame to publish
     """
-    entries, runs = {}, []
+    entries, runs, levels = {}, [], []
     for target, colour in frame.items():
         # Which light an index names is known only against a board. A target that
         # reached here unresolved is a wiring mistake, and staging is sent without
@@ -100,6 +107,8 @@ def frame_for(frame, staging) -> Frame:
             runs.append((operation[1], operation[2], pixel, pixel_format))
         elif operation[0] == 'entry':
             entries.setdefault((operation[1], pixel_format), []).append((operation[2], pixel))
+            if reactive_leds and operation[1] == ADDRESSING_ACTION:
+                levels.append((operation[2], (max(colour),) * 3))
         else:
             raise ValueError(f"staging carries an unknown operation: {operation[0]!r}")
     result = Frame()
@@ -107,6 +116,7 @@ def frame_for(frame, staging) -> Frame:
         for pixel_format in (PIXEL_RGB, PIXEL_RGBW):
             if entries.get((addressing, pixel_format)):
                 result.entries(addressing, entries[(addressing, pixel_format)], pixel_format)
+    result.entries(ADDRESSING_REACTIVE_LED_ACTION, levels, PIXEL_RGB)
     for first, count, pixel, pixel_format in runs:
         result.run(ADDRESSING_LED_RUN, first, [pixel] * count, pixel_format)
     return result
@@ -151,16 +161,16 @@ def validate_targets(profile, caps) -> tuple:
     cannot resolve is skipped without a message. Each one is checked once at
     startup and reported.
 
-    The Lights page says what STAGE will reach, and the Controls page splits
-    the rest. A control it leaves out is not on the board, and one it lists is
-    wired but has no LED.
+    The Lights and Reactive LEDs pages say what STAGE will reach, and the
+    Controls page splits the rest. A control it leaves out is not on the
+    board, and one it lists is wired but has no LED.
 
     :param profile: a profile resolved against the board
     :param caps: the board's capabilities
     :return: (controls the board has no LED for, controls the board does not have)
     """
     controls = sorted({target[1] for target, _ in profile.values() if target[0] == 'button'})
-    unlit = [control for control in controls if not caps.lights_of(control)]
+    unlit = [control for control in controls if not caps.lights_of(control) and not caps.reactive_leds_of(control)]
     absent = [control for control in unlit if caps.lacks_control(control)]
     return ([caps.control_name(control) for control in unlit if control not in absent],
             [caps.control_name(control) for control in absent])
@@ -321,9 +331,9 @@ def frame_stats(frames: int, misses: int, started: float) -> str:
 def names_before_claim(device):
     """Read a board's page 3 before anything is claimed, or give None where the board does not list it.
 
-    Page 3 is one request per record, about 0.6 s on the M Ultra on HLP 2.1,
-    which is longer than the shortest keepalive timeout. Read after the claim,
-    it could let the claim lapse before its first renewal.
+    Page 3 is one request per record, about 0.6 s on the M Ultra. That is
+    longer than the shortest keepalive timeout. Read after the claim, it could
+    let the claim lapse before its first renewal.
 
     :param device: an opened HostLightingDevice
     :return: page 3's names, as read_names() returns them, or None
@@ -393,7 +403,32 @@ def start_board(session, profile, report, names, returning=False) -> tuple:
     if several:
         report(f"controls the board gives more than one light, all of which will be "
                f"lit: {', '.join(several)}")
+    for line in reactive_lines(profile, caps):
+        report(line)
     return caps, staging, profile
+
+
+def reactive_lines(profile, caps) -> list:
+    """Say which reactive LEDs the profile lights, and which keep reacting to their buttons.
+
+    :param profile: a profile resolved against the board
+    :param caps: the board's capabilities
+    :return: the lines to report, empty when the frames stage no reactive LED
+    """
+    if not caps.reactive:
+        return []
+    controls = {target[1] for target, _ in profile.values() if target[0] == 'button'}
+    reached = {record.ordinal: control for control in controls for record in caps.reactive_leds_of(control)}
+    lines = []
+    if reached:
+        lit = sorted({caps.control_name(control) for control in reached.values()})
+        lines.append(f"reactive LEDs light with these mapped controls: {', '.join(lit)}")
+    left = [record for record in caps.reactive_leds if record.ordinal not in reached]
+    if left:
+        named = ', '.join(f"GP{record.output.pin} ({caps.control_name((ADDRESSING_ACTION, record.output.action))})"
+                          for record in left)
+        lines.append(f"{len(left)} reactive LED(s) are not lit by this profile and react to their buttons: {named}")
+    return lines
 
 
 def unnamed_line(control) -> str:
@@ -573,7 +608,7 @@ def run(connection, profile, device=None, fps=None, timeout_ms=2000,
                         last_frame = frame
                         frames += 1
                     else:
-                        result = session.show(frame_for(frame, staging))
+                        result = session.show(frame_for(frame, staging, caps.reactive))
                         if result is not None and result.acknowledged:
                             last_frame = frame
                             frames += 1

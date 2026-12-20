@@ -16,6 +16,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). While
 the major version is 0, a minor bump is where breaking changes go.
 
+## [Unreleased]
+
+**HLP has been reset to v1.0.** GP2040-CE includes HLP from v0.8.0, so this is
+its first public version. hlp-spice2x 1.3.0 only works with v1.0. Boards with an
+earlier HLP version, including the v0.8.0 betas, need a firmware update.
+
+The bridge now lights a board's reactive LEDs with the controls they follow.
+These are the single-colour LEDs of the Reactive LED add-on.
+
+### Added
+
+- A control name also lights the reactive LEDs of its action. Each shows the
+  brightest channel of the control's colour, and the board's brightness does
+  not apply to it. An `index` or a kind of light does not reach them.
+- A reactive LED the profile does not light reacts to its button as usual.
+- The startup line counts the reactive LEDs of a board that has any. Further
+  lines say which ones the profile lights, and which react to their buttons.
+- `hardware_probe` lists page 14, and checks it against the Summary's total
+  and the addressing modes `HELLO` lists.
+
+### Changed
+
+- The message for a board on another major version of the protocol did not
+  always say what to update. It now says to update the board's firmware or
+  hlp-spice2x.
+- When no board matched `--board-id`, a board on another major version was not
+  mentioned. The message now mentions it, as its ID cannot be read.
+- The firmware links lead to the HLP v1.0 builds until GP2040-CE v0.8.0 is
+  released.
+- gp2040ce-hostlighting 1.2.0 or later is required, as it supports HLP v1.0.
+- A mapped control with a reactive LED but no RGB light was reported as having
+  no LED. It is now lit, so it is no longer reported.
+
 ## [1.2.0] - 2026-12-15
 
 This version needs a board on HLP 2.1 or a later 2.x version. HLP 2.1 sends the
@@ -31,8 +64,8 @@ reads are unchanged, so a profile needs no change.
 - A board on HLP 2.0 or earlier is refused, with a message that says to update
   its firmware. A board that returns on HLP 2.0 during a run ends the run with
   the same message.
-- GP2040-CE v0.8.0 Beta 1 and Beta 2 and the `HLP_v2.0` builds have HLP 2.0, so
-  the bridge refuses them.
+- GP2040-CE v0.8.0-Beta1, v0.8.0-Beta2 and the `HLP_v2.0` builds have HLP 2.0,
+  so the bridge refuses them.
 - gp2040ce-hostlighting 1.1.1 or later is required. It supports HLP 2.1, and
   reports a board that returns with an unsupported protocol version.
 - Firmware links point at the GP2040-CE releases, and at the `HLP_v2.1` test

@@ -86,13 +86,14 @@ board attached.
 At startup the bridge looks each name up on the board's page 3, and stages it
 by the value the board's own firmware gives it.
 
-Where a control has several lights, its name lights all of them. `CASE` and
-`TURBO` reach every light of their kind. An empty field ignores that light.
+Where a control has several lights, its name lights all of them. It also lights
+the control's reactive LEDs, on a board that has any. `CASE` and `TURBO` reach
+every light of their kind. An empty field ignores that light.
 
 ### index
 
 `index` picks one light of a control, or of a kind, counting from 0 as the
-board's Lights page lists them.
+board's Lights page lists them. It does not light reactive LEDs.
 
 ### range
 

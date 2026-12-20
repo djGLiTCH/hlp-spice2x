@@ -66,12 +66,11 @@ def test_an_identity_string_that_did_not_fit_is_asked_for_on_its_own():
         0x09, 0x08]
 
 
-def test_no_board_points_at_the_firmware_builds(monkeypatch):
+def test_no_board_points_at_the_firmware(monkeypatch):
     """Test that the not-found error says where to get firmware.
 
     Host Lighting is in GP2040-CE v0.8.0 and later, and a user on earlier stock
-    firmware has no add-on setting to check. The HLP v2.1 test builds are for
-    use until v0.8.0 is released.
+    firmware has no add-on setting to check.
     """
     attach(monkeypatch)
     with pytest.raises(hl.HostLightingError) as caught:
@@ -80,18 +79,19 @@ def test_no_board_points_at_the_firmware_builds(monkeypatch):
     assert 'add-on enabled' in message
     assert 'GP2040-CE v0.8.0 or later' in message
     assert 'https://github.com/OpenStickCommunity/GP2040-CE/releases' in message
-    assert 'https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v2.1' in message
+    assert 'https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v1.0' in message
     assert 'another protocol major' not in message and 'refuse' not in message
 
 
-def test_a_board_on_protocol_1_is_named_rather_than_missed(monkeypatch):
-    """Test that a 1.x board, which this version cannot find by usage, is still explained."""
-    attach(monkeypatch, other_majors=[hl.USAGE_PROTOCOL_1])
+def test_a_board_on_another_major_is_explained_rather_than_missed(monkeypatch):
+    """Test that a board on another major, which this version does not open, is still explained."""
+    attach(monkeypatch, other_majors=[0x0002])
     with pytest.raises(hl.HostLightingError) as caught:
         hlp.open_device()
     message = str(caught.value)
-    assert message.startswith('1 Host Lighting interface(s) found on the pre-release 1.x protocol')
-    assert "Update the board's firmware" in message and 'releases/tag/HLP_v2.1' in message
+    assert message.startswith('1 Host Lighting interface(s) found on another protocol major')
+    assert "Update the board's firmware or hlp-spice2x" in message
+    assert 'OpenStickCommunity/GP2040-CE/releases' in message and 'releases/tag/HLP_v1.0' in message
     assert 'no Host Lighting interface found' not in message
 
 
@@ -105,37 +105,49 @@ def test_an_interface_that_answers_as_no_board_is_not_taken_for_no_interface(mon
     assert 'add-on enabled' not in message
 
 
-def test_a_2_0_board_is_refused_with_the_firmware_to_get(monkeypatch):
-    """Test that a board on HLP 2.0 is named with its version, what is needed and where to get it."""
-    board = Board(version=(2, 0), **M_ULTRA)
+def test_an_older_board_is_refused_with_the_firmware_to_get(monkeypatch):
+    """Test that a board below v1.0 is named with its version, what is needed and where to get it."""
+    board = Board(version=(0, 9), **M_ULTRA)
     attach(monkeypatch, board)
     with pytest.raises(hl.HostLightingError) as caught:
         hlp.open_device()
     message = str(caught.value)
-    assert message.startswith('board 433030343237362E speaks protocol 2.0')
-    assert "Update the board's firmware" in message and 'releases/tag/HLP_v2.1' in message
+    assert message.startswith('board 433030343237362E speaks protocol 0.9')
+    assert "Update the board's firmware" in message and 'OpenStickCommunity/GP2040-CE/releases' in message
     assert 'no Host Lighting interface found' not in message
     assert board.closed and [request[0] for request in board.requests] == [hl.CMD_HELLO]
 
 
-def test_a_2_1_board_is_opened_beside_a_2_0_one(monkeypatch):
+def test_a_board_is_opened_beside_a_refused_one(monkeypatch):
     """Test that the bridge opens a board it works with when a refused board is attached too."""
-    boards = [Board(version=(2, 0), **M_ULTRA), Board(**B16)]
+    boards = [Board(version=(0, 9), **M_ULTRA), Board(**B16)]
     attach(monkeypatch, *boards)
     assert hlp.open_device().hello().board_id == B16['board_id']
     assert boards[0].closed and not boards[1].closed
 
 
-def test_a_2_0_board_chosen_by_id_is_refused_by_its_version(monkeypatch):
-    """Test that --board-id with a 2.0 board gives its version and says to update its firmware."""
-    boards = [Board(version=(2, 0), **M_ULTRA), Board(**B16)]
+def test_a_refused_board_chosen_by_id_is_refused_by_its_version(monkeypatch):
+    """Test that --board-id with a refused board gives its version and says to update its firmware."""
+    boards = [Board(version=(0, 9), **M_ULTRA), Board(**B16)]
     attach(monkeypatch, *boards)
     with pytest.raises(hl.HostLightingError) as caught:
         hlp.open_device('4330303')
     message = str(caught.value)
-    assert 'board 433030343237362E speaks protocol 2.0' in message
-    assert "Update the board's firmware" in message and 'releases/tag/HLP_v2.1' in message
+    assert 'board 433030343237362E speaks protocol 0.9' in message
+    assert "Update the board's firmware" in message and 'OpenStickCommunity/GP2040-CE/releases' in message
     assert all(board.closed for board in boards)
+
+
+def test_an_id_no_board_has_mentions_a_board_on_another_major(monkeypatch):
+    """Test that --board-id mentions a board it cannot read the ID of, which can be the one asked for."""
+    board = Board(**B16)
+    attach(monkeypatch, board, other_majors=[0x0002])
+    with pytest.raises(hl.HostLightingError) as caught:
+        hlp.open_device('4330303')
+    message = str(caught.value)
+    assert message.startswith("no board matches ID prefix '4330303'. 1 Host Lighting interface(s) found on "
+                              "another protocol major")
+    assert "Update the board's firmware or hlp-spice2x" in message and board.closed
 
 
 def test_a_board_is_found_again_by_its_whole_id(monkeypatch):
@@ -151,24 +163,24 @@ def test_a_board_is_found_again_by_its_whole_id(monkeypatch):
     assert all(board.closed for board in boards)
 
 
-def test_a_board_found_again_on_2_0_is_refused(monkeypatch):
-    """Test that a board that returns on HLP 2.0 is refused, and another 2.0 board beside it is passed over."""
-    boards = [Board(version=(2, 0), **B16), Board(version=(2, 0), **M_ULTRA)]
+def test_a_board_found_again_on_an_older_version_is_refused(monkeypatch):
+    """Test that a board that returns below v1.0 is refused, and another one beside it is passed over."""
+    boards = [Board(version=(0, 9), **B16), Board(version=(0, 9), **M_ULTRA)]
     attach(monkeypatch, *boards)
     with pytest.raises(hl.HostLightingIncompatibleError) as caught:
         hlp.find_board(M_ULTRA['board_id'])
     message = str(caught.value)
-    assert message.startswith('board 433030343237362E speaks protocol 2.0') and 'releases/tag/HLP_v2.1' in message
+    assert message.startswith('board 433030343237362E speaks protocol 0.9')
+    assert 'OpenStickCommunity/GP2040-CE/releases' in message
     assert all(board.closed for board in boards)
     assert hlp.find_board('0011223344556677') is None
 
 
-def test_the_note_on_another_major_says_to_update_only_for_1_x():
-    """Test that the note on another major gives firmware for 1.x boards only."""
-    assert "Update the board's firmware" in hlp.other_majors_note([hl.USAGE_PROTOCOL_1])
-    assert 'firmware' not in hlp.other_majors_note([0x0003])
-    both = hlp.other_majors_note([hl.USAGE_PROTOCOL_1, 0x0003])
-    assert '1 Host Lighting interface(s) found on another protocol major' in both and '1.x protocol' in both
+def test_the_note_is_the_same_for_every_other_major():
+    """Test that the note counts the interfaces, and singles out no major as old or new."""
+    assert hlp.other_majors_note([0x0002]) == hlp.other_majors_note([0x0003])
+    assert hlp.other_majors_note([0x0002, 0x0003]).startswith('2 Host Lighting interface(s) found on another '
+                                                              'protocol major')
     assert hlp.other_majors_note([]) == ''
 
 
@@ -249,14 +261,14 @@ def test_an_id_prefix_matching_nothing_says_so(monkeypatch):
 
 def test_boards_are_described_without_being_taken_over(monkeypatch):
     """Test that describe_boards sends HELLO and reads page 0 only, and closes every board."""
-    boards = [Board(firmware='v2.1-build', **M_ULTRA),
-              Board(version=(2, 2), firmware='v2.2-build', **B16)]
+    boards = [Board(firmware='v1.0-build', **M_ULTRA),
+              Board(version=(1, 1), firmware='v1.1-build', **B16)]
     attach(monkeypatch, *boards)
     assert hlp.describe_boards() == [
-        {'board_id': M_ULTRA['board_id'], 'label': M_ULTRA['label'], 'firmware': 'v2.1-build',
-         'version': (2, 1)},
-        {'board_id': B16['board_id'], 'label': B16['label'], 'firmware': 'v2.2-build',
-         'version': (2, 2)}]
+        {'board_id': M_ULTRA['board_id'], 'label': M_ULTRA['label'], 'firmware': 'v1.0-build',
+         'version': (1, 0)},
+        {'board_id': B16['board_id'], 'label': B16['label'], 'firmware': 'v1.1-build',
+         'version': (1, 1)}]
     assert all(board.closed for board in boards)
     assert all({request[0] for request in board.requests} == {hl.CMD_HELLO, hl.CMD_GET_PAGE}
                for board in boards)
@@ -264,7 +276,7 @@ def test_boards_are_described_without_being_taken_over(monkeypatch):
                for request in board.sent(hl.CMD_GET_PAGE))
 
 
-@pytest.mark.parametrize('stranger', [{'magic': b'XXXX'}, {'version': (2, 0)}, {'version': (3, 0)}])
+@pytest.mark.parametrize('stranger', [{'magic': b'XXXX'}, {'version': (0, 9)}, {'version': (3, 0)}])
 def test_an_interface_that_is_not_this_protocol_is_not_described(monkeypatch, stranger):
     """Test that an interface failing the handshake, or with an unsupported protocol version, is left out and closed."""
     boards = [Board(**stranger), Board(**B16)]
@@ -279,4 +291,4 @@ def test_a_board_whose_identity_cannot_be_read_is_still_listed(monkeypatch, unre
     """Test that describe_boards lists a board it cannot name, as the bridge drives one."""
     attach(monkeypatch, Board(**unreadable, **M_ULTRA))
     assert hlp.describe_boards() == [{'board_id': M_ULTRA['board_id'], 'label': '?', 'firmware': '?',
-                                      'version': (2, 1)}]
+                                      'version': (1, 0)}]

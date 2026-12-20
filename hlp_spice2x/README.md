@@ -48,8 +48,8 @@ Its parts, in the order a host uses them:
   once it is read.
 - `HostLightingCapabilities` answers call sites from a `ConfigurationCache`,
   the session's or its own. `lights_of` gives the lights `STAGE` reaches
-  through a control, and `lacks_control` says whether page 10 shows the board
-  has no such control.
+  through a control, and `reactive_leds_of` gives the reactive LEDs.
+  `lacks_control` says whether page 10 shows the board has no such control.
 - `negotiate` is the handshake the hardware checks use: `HELLO`, the
   capability check and the pages once. The run makes it through `Session`.
 
@@ -62,7 +62,8 @@ Then `bridge.py`:
   control name becomes an entry by action or kind, and an `index` becomes a
   light ordinal.
 - `frame_for` turns a resolved frame into the library's `Frame`, pass by pass.
-  The order of the passes must be kept, as its docstring describes.
+  The order of the passes must be kept, as its docstring describes. A control
+  name also stages the reactive LEDs of its action, on a board that has any.
   `send_frame` publishes one outside a `Session`.
 - `run` is the loop. The `Session` keeps the claim, the events, the pages read
   again, the frames and the reconnect. The bridge resolves the profile again
@@ -98,9 +99,9 @@ that board. This boundary lets one profile work across layouts.
 ### Capabilities
 
 `HELLO` says which commands, pages, request flags, addressing modes, pixel
-formats and events a board implements. The library refuses a board with a
-protocol version below 2.1, then checks what the board lists against what the
-bridge needs.
+formats and events a board implements. The library refuses a board with an
+unsupported protocol version, then checks what the board lists against what
+the bridge needs.
 
 ### The claim
 
