@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). While
 the major version is 0, a minor bump is where breaking changes go.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-20
 
 **HLP has been reset to v1.0.** GP2040-CE includes HLP from v0.8.0, so this is
 its first public version. hlp-spice2x 1.3.0 only works with v1.0. Boards with an
@@ -24,6 +24,9 @@ earlier HLP version, including the v0.8.0 betas, need a firmware update.
 
 The bridge now lights a board's reactive LEDs with the controls they follow.
 These are the single-colour LEDs of the Reactive LED add-on.
+
+Like 1.2.0, this is a minor version as an exception to semantic versioning. Only
+beta and test builds had an earlier HLP version, and a profile needs no change.
 
 ### Added
 
@@ -580,6 +583,7 @@ Host Lighting Protocol. Profiles name controls. The firmware resolves them
 against each board's own LED map, so one profile works across layouts.
 
 [hostlighting]: https://github.com/djGLiTCH/gp2040ce-hostlighting
+[1.3.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.0.1...v1.0.2
