@@ -346,7 +346,7 @@ def names_before_claim(device):
     return device.read_names() if PAGE_NAMES in hello.pages else None
 
 
-def start_board(session, profile, report, names, returning=False) -> tuple:
+def start_board(session, profile, report, names, returning=False, reactive_leds=True) -> tuple:
     """Report a started session's board, and resolve the profile against it.
 
     Each control is resolved through the board's page 3, so it is staged by
@@ -359,11 +359,12 @@ def start_board(session, profile, report, names, returning=False) -> tuple:
     :param names: the board's page 3 names, read before the claim
     :param returning: the board left the bus mid-run and is back, so an entry
         the board cannot honour is held back
+    :param reactive_leds: light the reactive LEDs with the mapped controls
     :return: (the board's capabilities, the staging, the profile resolved against the board)
     :raises profile_module.ProfileError: if the board itself cannot honour the profile
     :raises HostLightingIncompatibleError: if the board lacks an addressing mode the resolved profile stages by
     """
-    caps = hlp.HostLightingCapabilities(session.hello, session.cache, names)
+    caps = hlp.HostLightingCapabilities(session.hello, session.cache, names, reactive_leds)
     label, firmware = (hlp.label_and_firmware(session.device) if PAGE_IDENTITY in session.hello.pages
                        else ('?', '?'))
     report(f"board: {label} ({firmware})")
@@ -384,8 +385,8 @@ def start_board(session, profile, report, names, returning=False) -> tuple:
         report(f"warning: {len(absent)} mapped control(s) are not on this board: "
                f"{', '.join(absent)}")
     if unmapped:
-        report(f"warning: {len(unmapped)} mapped control(s) have no LED on this "
-               f"board: {', '.join(unmapped)}")
+        report(f"warning: {len(unmapped)} mapped control(s) have no LED to light on "
+               f"this board: {', '.join(unmapped)}")
     problems = [] if returning else None
     staging = staging_for(profile, caps, problems)
     for problem in problems or []:
@@ -413,8 +414,10 @@ def reactive_lines(profile, caps) -> list:
 
     :param profile: a profile resolved against the board
     :param caps: the board's capabilities
-    :return: the lines to report, empty when the frames stage no reactive LED
+    :return: the lines to report, which can be none
     """
+    if caps.reactive_leds and not caps.light_reactive_leds:
+        return [f"{len(caps.reactive_leds)} reactive LED(s) react to their buttons, as --no-reactive-leds is set"]
     if not caps.reactive:
         return []
     controls = {target[1] for target, _ in profile.values() if target[0] == 'button'}
@@ -464,7 +467,8 @@ def back(session) -> bool:
 
 
 def run(connection, profile, device=None, fps=None, timeout_ms=2000,
-        overlay=False, full_brightness=False, force=False, report=print, reopen=None):
+        overlay=False, full_brightness=False, force=False, report=print, reopen=None,
+        reactive_leds=True):
     """Poll spice2x and stream frames until interrupted or the game closes.
 
     :param connection: an open SpiceConnection
@@ -478,6 +482,8 @@ def run(connection, profile, device=None, fps=None, timeout_ms=2000,
     :param report: callable used for progress output
     :param reopen: callable taking a board ID and returning that board opened
         again, or None while it is off the bus. Without one a disconnect ends the run.
+    :param reactive_leds: light the reactive LEDs with the mapped controls, or
+        leave them all to react to their buttons
     :raises HostLightingIncompatibleError: if the board's firmware cannot honour the profile
     :raises profile_module.ProfileError: if the board itself cannot honour the profile
     """
@@ -536,7 +542,8 @@ def run(connection, profile, device=None, fps=None, timeout_ms=2000,
                 raise HostLightingError(
                     f"'{error.holder.application_name}' holds this board's lights. Close it, or pass "
                     f"--force to take the lights over from it") from None
-            caps, staging, active = start_board(session, profile, report, board['names'])
+            caps, staging, active = start_board(session, profile, report, board['names'],
+                                                reactive_leds=reactive_leds)
 
         # resolved after the handshake, since the board's render rate is unknown before it
         fps, why = resolve_stream_rate(fps, caps)
@@ -572,7 +579,7 @@ def run(connection, profile, device=None, fps=None, timeout_ms=2000,
                         retry_due = now + RECONNECT_SECONDS
                         if back(session):
                             caps, staging, active = start_board(session, profile, report, board['names'],
-                                                                returning=True)
+                                                                returning=True, reactive_leds=reactive_leds)
                             # the board's firmware may give a control another value now
                             frame = profile_module.resolve_frame(states, active)
                             away = False

@@ -76,6 +76,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--full-brightness", action="store_true",
                         help="render at the colours the game asks for, ignoring the board's "
                              "brightness setting (useful when the board is configured dim)")
+    parser.add_argument("--no-reactive-leds", dest="reactive_leds", action="store_false",
+                        help="leave the reactive LEDs to react to their buttons, instead of lighting "
+                             "them with the mapped controls")
     parser.add_argument("--dry-run", action="store_true",
                         help="print frames instead of driving a board")
     parser.add_argument("--force", action="store_true",
@@ -204,7 +207,7 @@ def run_bridge(args) -> int:
     try:
         bridge.run(connection, profile, device=device, fps=args.fps, timeout_ms=args.timeout,
                    overlay=args.overlay, full_brightness=args.full_brightness,
-                   force=args.force, reopen=hlp.find_board)
+                   force=args.force, reopen=hlp.find_board, reactive_leds=args.reactive_leds)
     finally:
         # the run gives its claim on the lights up itself, which restores the animations
         if device is not None:

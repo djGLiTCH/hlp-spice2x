@@ -12,7 +12,7 @@ A board lists its reactive LEDs on page 14, and STAGE reaches them by reactive
 LED action. A control name stages the reactive LEDs of its action with its
 lights, each at the colour's brightest channel. A reactive LED that no control
 name reaches is left to react to its button. A board without reactive LEDs is
-sent nothing for them.
+sent nothing for them, and neither is any board with --no-reactive-leds.
 
 The fake board records the level each reactive LED shows in each frame.
 """
@@ -142,6 +142,55 @@ def test_one_reactive_led_is_counted_in_the_singular():
     """Test the startup line for a board with a single reactive LED."""
     text = run_against(m_ultra(reactive_leds=[(15, 'B1')]), {'b1': (('button', B1), RED)})
     assert "1 reactive LED, renders" in text
+
+
+def test_the_option_leaves_the_reactive_leds_to_their_buttons():
+    """Test that with the option only the RGB lights are staged, and the run says so."""
+    board = m_ultra()
+    text = run_against(board, {'b1': (('button', B1), RED)}, reactive_leds=False)
+    assert board.frames[-1] == {8: RED}
+    assert levels(board) == {}
+    assert not reactive_requests(board)
+    assert "2 reactive LED(s) react to their buttons, as --no-reactive-leds is set" in text
+    assert 'reactive LEDs light with' not in text and 'not lit by this profile' not in text
+
+
+def test_the_option_says_nothing_on_a_board_without_reactive_leds():
+    """Test that the option changes nothing the run reports where there is nothing to leave alone."""
+    profile = {'b1': (('button', B1), RED)}
+    text = run_against(m_ultra(reactive_leds=[]), profile, reactive_leds=False)
+    assert 'reactive' not in text
+
+
+def test_the_option_reports_a_control_with_only_a_reactive_led():
+    """Test that a control the option leaves nothing to light for is reported as having no LED to light."""
+    board = Board(lights=[('B1', 0)], controls=[(2, 5), (3, 6)], reactive_leds=[(22, 'B2')])
+    text = run_against(board, {'b2': (('button', B2), RED)}, reactive_leds=False)
+    assert '1 mapped control(s) have no LED to light on this board: B2' in text
+    assert not reactive_requests(board)
+
+
+def test_the_option_still_holds_when_the_board_returns(monkeypatch):
+    """Test that a board that leaves and returns mid-run has its reactive LEDs left alone again."""
+    monkeypatch.setattr(bridge, 'RECONNECT_SECONDS', 0.0)
+    board = m_ultra()
+    states, lines = {'b1': 1.0}, []
+
+    def unplug():
+        board.unplug()
+        return states
+
+    def replug():
+        board.replug()
+        return states
+
+    on_clock(monkeypatch, board)
+    bridge.run(ScriptedConnection(states, unplug, states, replug, states), {'b1': (('button', B1), RED)},
+               device=board.open(), report=lines.append, fps=1000,
+               reopen=lambda board_id: None if board.departed else board.open(), reactive_leds=False)
+    text = '\n'.join(lines)
+    assert text.count('board: ') == 2 and text.count('as --no-reactive-leds is set') == 2
+    assert len(board.frames) == 2 and not reactive_requests(board)
 
 
 @pytest.mark.parametrize('colour_format', [0, 2, 3])

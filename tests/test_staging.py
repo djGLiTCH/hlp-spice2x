@@ -335,7 +335,7 @@ def test_startup_names_controls_the_board_lacks_or_cannot_light():
                'up': (('button', UP), RED)}
     text = run_against(m_ultra(), profile)
     assert '2 mapped control(s) are not on this board: A3, E1' in text
-    assert '2 mapped control(s) have no LED on this board: S1, PLED1' in text
+    assert '2 mapped control(s) have no LED to light on this board: S1, PLED1' in text
 
 
 def test_a_short_name_is_staged_by_the_value_the_boards_firmware_gives_it():

@@ -241,6 +241,21 @@ def test_the_bridge_runs_from_the_command_line_against_a_board(server, tmp_path,
     assert board.holder_token == 0 and board.closed
 
 
+@pytest.mark.parametrize('options, levels', [([], {0: 255}), (['--no-reactive-leds'], {})])
+def test_the_reactive_leds_follow_the_game_unless_told_not_to(server, tmp_path, monkeypatch, options, levels):
+    """Test that the command line lights the reactive LEDs by default, and leaves them alone when asked."""
+    board = Board(reactive_leds=[(15, 'B1')])
+    attach(monkeypatch, board)
+    stub = server
+
+    import threading
+    import time
+    threading.Thread(target=lambda: (time.sleep(0.4), stub.stop()), daemon=True).start()
+    assert main(['--port', str(stub.port), '--profile', profile_file(tmp_path), *options]) == 0
+    assert board.frames[0] == {4: (255, 0, 0)}
+    assert (board.level_frames[0] if board.level_frames else {}) == levels
+
+
 def test_debug_logs_the_reports_and_shows_each_reported_line_once(server, tmp_path, monkeypatch, capsys):
     """Test that -d logs each report in hex to stderr and leaves the lines the bridge reports out of the log."""
     board = Board()

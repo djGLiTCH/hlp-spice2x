@@ -213,13 +213,14 @@ class HostLightingCapabilities:
     ConfigurationCache, the bridge's own or a Session's.
     """
 
-    def __init__(self, hello=None, cache=None, names=None):
+    def __init__(self, hello=None, cache=None, names=None, light_reactive_leds=True):
         """Hold a HELLO reply and the cache of the pages read alongside it.
 
         :param hello: the board's HELLO, or None for no board
         :param cache: the ConfigurationCache to ask, by default one keeping the
             Summary, Controls, Lights and Reactive LEDs groups the bridge reads
         :param names: page 3's names, as read_names() returns them, or None until read
+        :param light_reactive_leds: whether the run lights the reactive LEDs the board has
         """
         self.hello = hello
         if cache is None and hello is not None:
@@ -227,6 +228,7 @@ class HostLightingCapabilities:
             cache.pages = CACHE_PAGES & hello.pages
         self.cache = cache
         self.names = names
+        self.light_reactive_leds = light_reactive_leds
 
     def control_name(self, control) -> str:
         """Render a control as a profile names it, by this board's page 3 once read."""
@@ -269,10 +271,12 @@ class HostLightingCapabilities:
     def reactive(self) -> bool:
         """Whether a frame stages the reactive LEDs by action, with the lights of each action.
 
-        The board has to list staging by reactive LED action and have a
-        reactive LED. A board without one is sent no reports for them.
+        The run has to light them, and the board has to list staging by
+        reactive LED action and have a reactive LED. A board without one is
+        sent no reports for them.
         """
-        return (self.connected and ADDRESSING_REACTIVE_LED_ACTION in self.hello.addressing_modes
+        return (self.light_reactive_leds and self.connected
+                and ADDRESSING_REACTIVE_LED_ACTION in self.hello.addressing_modes
                 and bool(self.reactive_leds))
 
     @property

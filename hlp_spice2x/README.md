@@ -63,7 +63,8 @@ Then `bridge.py`:
   light ordinal.
 - `frame_for` turns a resolved frame into the library's `Frame`, pass by pass.
   The order of the passes must be kept, as its docstring describes. A control
-  name also stages the reactive LEDs of its action, on a board that has any.
+  name also stages the reactive LEDs of its action, on a board that has any,
+  unless `--no-reactive-leds` is set.
   `send_frame` publishes one outside a `Session`.
 - `run` is the loop. The `Session` keeps the claim, the events, the pages read
   again, the frames and the reconnect. The bridge resolves the profile again

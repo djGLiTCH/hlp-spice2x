@@ -228,7 +228,7 @@ def test_a_board_without_a_controls_page_cannot_say_a_control_is_absent():
     profile = dict(PROFILE, e=(('button', T['E1']), RED))
     board = Board(pages=HELLO_PAGES - {hl.PAGE_CONTROLS})
     text = run_against(board, profile)
-    assert '1 mapped control(s) have no LED on this board: E1' in text
+    assert '1 mapped control(s) have no LED to light on this board: E1' in text
     assert 'not on this board' not in text
     assert all(request[3] != hl.PAGE_CONTROLS for request in board.sent(hl.CMD_GET_PAGE))
     assert '1 mapped control(s) are not on this board: E1' in run_against(Board(), profile)

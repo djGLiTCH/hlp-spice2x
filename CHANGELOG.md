@@ -31,6 +31,8 @@ These are the single-colour LEDs of the Reactive LED add-on.
   brightest channel of the control's colour, and the board's brightness does
   not apply to it. An `index` or a kind of light does not reach them.
 - A reactive LED the profile does not light reacts to its button as usual.
+- A reactive LED that follows the game does not light on a press. With
+  `--no-reactive-leds` they all react to their buttons instead.
 - The startup line counts the reactive LEDs of a board that has any. Further
   lines say which ones the profile lights, and which react to their buttons.
 - `hardware_probe` lists page 14, and checks it against the Summary's total
@@ -47,7 +49,8 @@ These are the single-colour LEDs of the Reactive LED add-on.
   released.
 - gp2040ce-hostlighting 1.2.0 or later is required, as it supports HLP v1.0.
 - A mapped control with a reactive LED but no RGB light was reported as having
-  no LED. It is now lit, so it is no longer reported.
+  no LED. It is now lit and no longer reported, unless `--no-reactive-leds` is
+  set.
 
 ## [1.2.0] - 2026-12-15
 
