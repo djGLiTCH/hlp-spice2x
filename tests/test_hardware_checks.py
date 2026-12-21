@@ -13,6 +13,7 @@ board they are held to the same wire as the bridge, so a check that sends
 something the protocol refuses fails here first.
 """
 import json
+import logging
 
 import pytest
 from gp2040ce_hostlighting import protocol as hl
@@ -327,6 +328,27 @@ def test_the_lights_check_stops_when_another_application_holds_the_lights(monkey
     with pytest.raises(hl.HostLightingError, match="'MESH' holds the lights"):
         hardware_lights.main([''])
     assert board.holder_token != 0 and not board.sent(hl.CMD_STAGE) and board.closed
+
+
+@pytest.mark.parametrize('attached', [True, False])
+def test_the_lights_check_puts_the_library_log_back_as_it_found_it(monkeypatch, capsys, attached):
+    """Test that the library's log level and handlers are as before the check, after a run and with no board."""
+    library = logging.getLogger('gp2040ce_hostlighting')
+    level, handlers = library.level, list(library.handlers)
+    board = m_ultra()
+    library.setLevel(logging.DEBUG)
+    try:
+        if attached:
+            attach(monkeypatch, board)
+            lights_check_on_clock(monkeypatch, board)
+            assert hardware_lights.main(['']) == 0
+        else:
+            attach(monkeypatch)
+            with pytest.raises(hl.HostLightingError):
+                hardware_lights.main([''])
+        assert library.level == logging.DEBUG and library.handlers == handlers
+    finally:
+        library.setLevel(level)
 
 
 def test_the_lights_check_reports_a_frame_the_board_refused(monkeypatch, capsys):

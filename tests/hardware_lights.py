@@ -313,12 +313,12 @@ def main(argv=None) -> int:
     prefix = (argv or sys.argv[1:] or [''])[0]
     # the library's claim lines, the give up among them, are printed with the check's own
     library = logging.getLogger('gp2040ce_hostlighting')
-    lines = bridge._ReportLines(print)
+    lines, level = bridge._ReportLines(print), library.level
     library.addHandler(lines)
     library.setLevel(logging.INFO)
-    device = hlp.open_device(prefix)
-    check = None
+    device = check = None
     try:
+        device = hlp.open_device(prefix)
         caps = hlp.negotiate(device, (hl.ADDRESSING_LED_RUN, hl.ADDRESSING_LIGHT,
                                       hl.ADDRESSING_ACTION, hl.ADDRESSING_KIND))
         print(caps.summary_line())
@@ -333,8 +333,11 @@ def main(argv=None) -> int:
     finally:
         if check is not None:
             check.claim.give_up()
-        device.close()
+        if device is not None:
+            device.close()
+        # put back as found, so that the check leaves nothing behind when it is not run alone
         library.removeHandler(lines)
+        library.setLevel(level)
 
     failures = check.failures if check else []
     print(f"\n{len(failures)} protocol-level failure(s)"
