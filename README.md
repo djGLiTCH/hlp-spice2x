@@ -313,7 +313,11 @@ pytest
 
 The suite needs no board. It runs the bridge against gp2040ce-hostlighting's
 model board, which answers as the firmware does and keeps the protocol's
-timing on a clock the tests control.
+timing on a clock the tests control. Some tests load the model board from a
+capture of a Haute42 COSMOX M Ultra Gen 2, which gp2040ce-hostlighting ships
+from 1.2.1. The `dev` extra installs 1.2.1 or later. The capture's two
+reactive LEDs were added to the board's settings only to test the reactive
+LED feature. A stock M Ultra Gen 2 has none.
 
 Some checks need a board. They show what a board reports about itself,
 whether each light is addressed correctly, whether the staging order holds,

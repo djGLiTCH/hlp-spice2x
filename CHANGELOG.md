@@ -16,6 +16,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). While
 the major version is 0, a minor bump is where breaking changes go.
 
+## [Unreleased]
+
+### Added
+
+- `tests/test_captured_board.py` runs the bridge, the probe and the lights
+  check against a capture of a Haute42 COSMOX M Ultra Gen 2. It also checks
+  that the M Ultra the other tests describe by hand is driven the same way.
+  The capture's two reactive LEDs were added to the board's settings only to
+  test the reactive LED feature. A stock M Ultra Gen 2 has none.
+
+### Changed
+
+- gp2040ce-hostlighting 1.2.1 or later is required for the tests, as it ships
+  the capture. The bridge still requires 1.2.0 or later.
+
 ## [1.3.0] - 2026-12-20
 
 **HLP has been reset to v1.0.** GP2040-CE includes HLP from v0.8.0, so this is

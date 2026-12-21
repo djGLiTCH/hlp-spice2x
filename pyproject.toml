@@ -34,7 +34,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["flake8", "flake8-docstrings", "flake8-pyproject", "pytest"]
+# the tests load the board capture that gp2040ce-hostlighting ships from 1.2.1
+dev = ["flake8", "flake8-docstrings", "flake8-pyproject", "gp2040ce-hostlighting>=1.2.1", "pytest"]
 
 [project.urls]
 Homepage = "https://github.com/djGLiTCH/hlp-spice2x"
