@@ -16,7 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). While
 the major version is 0, a minor bump is where breaking changes go.
 
-## [Unreleased]
+## [1.3.1] - 2026-12-21
+
+Only the tests and the hardware checks have changed. The bridge works as in
+1.3.0.
 
 ### Added
 
@@ -30,6 +33,12 @@ the major version is 0, a minor bump is where breaking changes go.
 
 - gp2040ce-hostlighting 1.2.1 or later is required for the tests, as it ships
   the capture. The bridge still requires 1.2.0 or later.
+
+### Fixed
+
+- `tests/hardware_lights.py` left the library's log level at INFO, so a test
+  of `--debug` after it got no trace lines. The check now puts the log back as
+  it found it, including when no board can be opened.
 
 ## [1.3.0] - 2026-12-20
 
@@ -598,6 +607,7 @@ Host Lighting Protocol. Profiles name controls. The firmware resolves them
 against each board's own LED map, so one profile works across layouts.
 
 [hostlighting]: https://github.com/djGLiTCH/gp2040ce-hostlighting
+[1.3.1]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.0.2...v1.1.0
