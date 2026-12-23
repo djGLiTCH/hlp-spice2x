@@ -28,7 +28,7 @@ RED = (255, 0, 0)
 PROFILE = {'P1 Button 1': (('button', T['B1']), RED)}
 # HELLO as the protocol reference's worked example gives it, with the board ID of a Haute42 COSMOX. Keyboard
 # mapping changes are off, as they are by default, so SET_KEYBOARD_MAPPING (0x34) is not listed
-HELLO = bytes.fromhex('81 41 00 47 50 48 4c 01 00 433031343539302E 10 7f'
+HELLO = bytes.fromhex('81 41 00 47 50 48 4c 01 00 433035343332312E 10 7f'
                       '3e 00 0f 00 03 00 0f 00 00 00 00 00 00 00 03 00 1f 7f 00 00 f3 03 07 00 01 00 00 00'
                       ).ljust(64, b'\x00')
 

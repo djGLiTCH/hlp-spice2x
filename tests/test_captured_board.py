@@ -108,7 +108,7 @@ def test_the_probe_finds_the_captured_board_coherent(monkeypatch, capsys):
     attach(monkeypatch, board)
     assert hardware_probe.main(['']) == 0
     out = capsys.readouterr().out
-    assert 'HELLO: protocol 1.0, board ID 433030343237362E, reply queue limit 16' in out
+    assert f'HELLO: protocol 1.0, board ID {board.board_id.hex().upper()}, reply queue limit 16' in out
     assert 'the bridge needs     nothing this board lacks' in out
     assert 'page 0, identity: Haute42|COSMOX M Ultra Gen 2 (v0.8.0-Beta2-27-ge15035d)' in out
     assert 'controls             21 (16 lit, 5 unlit)' in out

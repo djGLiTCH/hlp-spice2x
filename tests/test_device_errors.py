@@ -112,7 +112,7 @@ def test_an_older_board_is_refused_with_the_firmware_to_get(monkeypatch):
     with pytest.raises(hl.HostLightingError) as caught:
         hlp.open_device()
     message = str(caught.value)
-    assert message.startswith('board 433030343237362E speaks protocol 0.9')
+    assert message.startswith('board 433031323334352E speaks protocol 0.9')
     assert "Update the board's firmware" in message and 'OpenStickCommunity/GP2040-CE/releases' in message
     assert 'no Host Lighting interface found' not in message
     assert board.closed and [request[0] for request in board.requests] == [hl.CMD_HELLO]
@@ -131,9 +131,9 @@ def test_a_refused_board_chosen_by_id_is_refused_by_its_version(monkeypatch):
     boards = [Board(version=(0, 9), **M_ULTRA), Board(**B16)]
     attach(monkeypatch, *boards)
     with pytest.raises(hl.HostLightingError) as caught:
-        hlp.open_device('4330303')
+        hlp.open_device('4330313')
     message = str(caught.value)
-    assert 'board 433030343237362E speaks protocol 0.9' in message
+    assert 'board 433031323334352E speaks protocol 0.9' in message
     assert "Update the board's firmware" in message and 'OpenStickCommunity/GP2040-CE/releases' in message
     assert all(board.closed for board in boards)
 
@@ -143,9 +143,9 @@ def test_an_id_no_board_has_mentions_a_board_on_another_major(monkeypatch):
     board = Board(**B16)
     attach(monkeypatch, board, other_majors=[0x0002])
     with pytest.raises(hl.HostLightingError) as caught:
-        hlp.open_device('4330303')
+        hlp.open_device('4330313')
     message = str(caught.value)
-    assert message.startswith("no board matches ID prefix '4330303'. 1 Host Lighting interface(s) found on "
+    assert message.startswith("no board matches ID prefix '4330313'. 1 Host Lighting interface(s) found on "
                               "another protocol major")
     assert "Update the board's firmware or hlp-spice2x" in message and board.closed
 
@@ -170,7 +170,7 @@ def test_a_board_found_again_on_an_older_version_is_refused(monkeypatch):
     with pytest.raises(hl.HostLightingIncompatibleError) as caught:
         hlp.find_board(M_ULTRA['board_id'])
     message = str(caught.value)
-    assert message.startswith('board 433030343237362E speaks protocol 0.9')
+    assert message.startswith('board 433031323334352E speaks protocol 0.9')
     assert 'OpenStickCommunity/GP2040-CE/releases' in message
     assert all(board.closed for board in boards)
     assert hlp.find_board('0011223344556677') is None
@@ -224,8 +224,8 @@ def test_a_vanished_board_is_not_blamed_on_spice2x():
     assert 'spice2x' not in text
 
 
-M_ULTRA = {'board_id': '433030343237362E', 'label': 'Haute42 COSMOX M Ultra'}
-B16 = {'board_id': '433031343539302E', 'label': 'Haute42 COSMOX'}
+M_ULTRA = {'board_id': '433031323334352E', 'label': 'Haute42 COSMOX M Ultra'}
+B16 = {'board_id': '433035343332312E', 'label': 'Haute42 COSMOX'}
 
 
 def test_several_boards_are_named_by_id_and_label(monkeypatch):
@@ -235,8 +235,8 @@ def test_several_boards_are_named_by_id_and_label(monkeypatch):
     with pytest.raises(hl.HostLightingError) as caught:
         hlp.open_device()
     message = str(caught.value)
-    assert '433030343237362E (Haute42 COSMOX M Ultra)' in message
-    assert '433031343539302E (Haute42 COSMOX)' in message
+    assert '433031323334352E (Haute42 COSMOX M Ultra)' in message
+    assert '433035343332312E (Haute42 COSMOX)' in message
     assert '--board-id' in message
     assert all(board.closed for board in boards)
 
@@ -245,7 +245,7 @@ def test_an_id_prefix_picks_one_of_several_boards(monkeypatch):
     """Test that --board-id opens the matching board and closes the rest."""
     boards = [Board(**M_ULTRA), Board(**B16)]
     attach(monkeypatch, *boards)
-    device = hlp.open_device('4330313')
+    device = hlp.open_device('4330353')
     assert device.hello().board_id == B16['board_id']
     assert boards[0].closed and not boards[1].closed
 

@@ -175,12 +175,12 @@ def test_list_boards_names_each_board_and_needs_no_game(monkeypatch, capsys):
 
     monkeypatch.setattr('hlp_spice2x.__main__.SpiceConnection', no_game)
     attach(monkeypatch,
-           Board(board_id='433030343237362E', label='Haute42 COSMOX M Ultra', firmware='v0.8.0'),
-           Board(board_id='433031343539302E', label='Haute42 COSMOX', firmware='v0.8.0'))
+           Board(board_id='433031323334352E', label='Haute42 COSMOX M Ultra', firmware='v0.8.0'),
+           Board(board_id='433035343332312E', label='Haute42 COSMOX', firmware='v0.8.0'))
     assert main(['--list-boards']) == 0
     out = capsys.readouterr().out
-    assert '433030343237362E  Haute42 COSMOX M Ultra  HLP v1.0  v0.8.0' in out
-    assert '433031343539302E  Haute42 COSMOX          HLP v1.0  v0.8.0' in out
+    assert '433031323334352E  Haute42 COSMOX M Ultra  HLP v1.0  v0.8.0' in out
+    assert '433035343332312E  Haute42 COSMOX          HLP v1.0  v0.8.0' in out
     assert '--board-id' in out
     assert 'refuses' not in out
 
