@@ -52,10 +52,9 @@ from gp2040ce_hostlighting.protocol import (ADDRESSING_ACTION, ADDRESSING_KIND, 
                                             HostLightingMagicError, Requirements, find_devices, find_other_majors,
                                             list_boards, missing_capabilities, require_capabilities)
 
-# Where to get firmware the bridge works with. The HLP v1.0 builds are for use until GP2040-CE v0.8.0 is released.
-GET_FIRMWARE = ("A board needs GP2040-CE v0.8.0 or later, from "
-                "https://github.com/OpenStickCommunity/GP2040-CE/releases. Until v0.8.0 is released, use an HLP v1.0 "
-                "build, from https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v1.0")
+# Where to get firmware the bridge works with
+GET_FIRMWARE = ("A board needs GP2040-CE v0.8.0 or newer, from "
+                "https://github.com/OpenStickCommunity/GP2040-CE/releases/latest")
 # the message for a run that finds no interface
 NO_INTERFACE = f"no Host Lighting interface found. Connect a board with the add-on enabled. {GET_FIRMWARE}"
 # the message for an interface whose HELLO reply does not carry the protocol's magic

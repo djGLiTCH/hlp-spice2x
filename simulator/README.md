@@ -30,9 +30,9 @@ README and the run scripts.
 ## Requirements
 
 - A board on HLP v1.0 or a later 1.x version, with the Host Lighting add-on
-  enabled in the web configurator. It needs [GP2040-CE][gp2040-ce-releases]
-  v0.8.0 or later. Until v0.8.0 is released, [HLP v1.0][hlp-v1.0] has builds
-  for every board. Only those builds have the add-on enabled by default.
+  enabled in the web configurator. It needs the
+  [official GP2040-CE stable release][gp2040-ce-latest], v0.8.0 or newer.
+  The add-on is off by default.
 - [Python][python] 3.14 or later. On Windows, leave the option to install the
   `py` launcher ticked.
 - An internet connection on the first run, so pip can fetch hidapi. The
@@ -146,6 +146,5 @@ GitHub.
 [issues]: https://github.com/djGLiTCH/hlp-spice2x/issues
 [pypi]: https://pypi.org/project/hlp-spice2x/
 [hostlighting]: https://github.com/djGLiTCH/gp2040ce-hostlighting
-[gp2040-ce-releases]: https://github.com/OpenStickCommunity/GP2040-CE/releases
-[hlp-v1.0]: https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v1.0
+[gp2040-ce-latest]: https://github.com/OpenStickCommunity/GP2040-CE/releases/latest
 [python]: https://www.python.org/downloads/

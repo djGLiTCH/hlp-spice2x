@@ -87,12 +87,12 @@ which can change with versions after GP2040-CE v0.8.0.
 
 ## Firmware
 
-A board needs GP2040-CE v0.8.0 or later, from the
-[GP2040-CE releases][gp2040-ce-releases], with the Host Lighting add-on
-enabled. The add-on is off by default. Enable it in the web configurator.
+A board needs the [official GP2040-CE stable release][gp2040-ce-latest],
+v0.8.0 or newer, with the Host Lighting add-on enabled. The add-on is off by
+default. Enable it in the web configurator.
 
-Until GP2040-CE v0.8.0 is released, [HLP v1.0][hlp-v1.0] has builds for every
-board. Only those builds have the add-on enabled by default.
+The [HLP v1.0 builds][hlp-v1.0] were only for use until v0.8.0 was released.
+Update a board that has one to the official GP2040-CE stable release.
 
 ## Protocol version
 
@@ -363,5 +363,5 @@ part: the control names, what it requires of a board and its messages.
 [licence]: https://github.com/djGLiTCH/hlp-spice2x/blob/main/LICENSE
 [licences]: https://github.com/djGLiTCH/hlp-spice2x/blob/main/LICENSES/GPL-3.0-or-later.txt
 [spec]: https://github.com/OpenStickCommunity/GP2040-CE/blob/main/docs/host-lighting.md
-[gp2040-ce-releases]: https://github.com/OpenStickCommunity/GP2040-CE/releases
+[gp2040-ce-latest]: https://github.com/OpenStickCommunity/GP2040-CE/releases/latest
 [hlp-v1.0]: https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v1.0

@@ -77,9 +77,9 @@ def test_no_board_points_at_the_firmware(monkeypatch):
         hlp.open_device()
     message = str(caught.value)
     assert 'add-on enabled' in message
-    assert 'GP2040-CE v0.8.0 or later' in message
-    assert 'https://github.com/OpenStickCommunity/GP2040-CE/releases' in message
-    assert 'https://github.com/djGLiTCH/GP2040-CE/releases/tag/HLP_v1.0' in message
+    assert 'GP2040-CE v0.8.0 or newer' in message
+    assert 'https://github.com/OpenStickCommunity/GP2040-CE/releases/latest' in message
+    assert 'djGLiTCH/GP2040-CE' not in message
     assert 'another protocol major' not in message and 'refuse' not in message
 
 
@@ -91,7 +91,7 @@ def test_a_board_on_another_major_is_explained_rather_than_missed(monkeypatch):
     message = str(caught.value)
     assert message.startswith('1 Host Lighting interface(s) found on another protocol major')
     assert "Update the board's firmware or hlp-spice2x" in message
-    assert 'OpenStickCommunity/GP2040-CE/releases' in message and 'releases/tag/HLP_v1.0' in message
+    assert 'OpenStickCommunity/GP2040-CE/releases' in message and 'djGLiTCH/GP2040-CE' not in message
     assert 'no Host Lighting interface found' not in message
 
 

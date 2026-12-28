@@ -16,6 +16,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). While
 the major version is 0, a minor bump is where breaking changes go.
 
+## [Unreleased]
+
+### Changed
+
+- The firmware links and messages lead to the latest official GP2040-CE stable
+  release, now that v0.8.0 is out.
+
 ## [1.3.1] - 2026-12-21
 
 Only the tests and the hardware checks have changed. The bridge works as in
@@ -607,6 +614,7 @@ Host Lighting Protocol. Profiles name controls. The firmware resolves them
 against each board's own LED map, so one profile works across layouts.
 
 [hostlighting]: https://github.com/djGLiTCH/gp2040ce-hostlighting
+[Unreleased]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.3.1...HEAD
 [1.3.1]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/djGLiTCH/hlp-spice2x/compare/v1.1.0...v1.2.0
