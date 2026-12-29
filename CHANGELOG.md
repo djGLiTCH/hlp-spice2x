@@ -25,6 +25,10 @@ the major version is 0, a minor bump is where breaking changes go.
 - gp2040ce-hostlighting v1.2.2 or later is required, for the bridge and the
   tests, so every install has the version the tests are checked against. The
   bridge works as with v1.2.0.
+- The README describes the level of each reactive LED that the Lighting
+  Report add-on presents from GP2040-CE v0.8.1. A reactive LED the bridge
+  does not light shows that level once it is set, instead of reacting to its
+  button.
 
 ## [1.3.1] - 2026-12-21
 

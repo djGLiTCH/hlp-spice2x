@@ -121,7 +121,7 @@ later 1.x board is driven the same way.
 | Page 2, the input modes, and page 4, the boot holds | Not read. `hardware_probe` prints them. |
 | `SUBSCRIBE` and the `STATE_CHANGED` event | The bridge learns of a change on the board from an event. With or without them it reads page 1 at least once a second. |
 | The RGBW pixel format, on a chain the Summary flags as having a white channel | A white component in a profile colour is sent. |
-| Page 14, the reactive LEDs, and staging by reactive LED action | A control name also lights the reactive LEDs of its action. Each shows the brightest channel of the control's colour, and the board's brightness does not apply to it. An `index` or a kind of light does not reach them. A reactive LED the profile does not light reacts to its button as usual. With `--no-reactive-leds` they all do. The startup lines say which ones the profile lights. |
+| Page 14, the reactive LEDs, and staging by reactive LED action | A control name also lights the reactive LEDs of its action. Each shows the brightest channel of the control's colour, and the board's brightness does not apply to it. An `index` or a kind of light does not reach them. A reactive LED the profile does not light reacts to its button as usual, or shows the Lighting Report add-on's level once the add-on sets one. With `--no-reactive-leds` they all do. The startup lines say which ones the profile lights. |
 
 The bridge prints what it read at startup. On a Haute42 COSMOX M Ultra Gen 2
 with two reactive LEDs the lines look like this:
@@ -258,7 +258,7 @@ each form.
 | `--host ADDR` | Where spice2x listens, default `127.0.0.1`. Needed only when the game runs on another machine. |
 | `--overlay` | Colour only the mapped controls and leave the rest animating. Without it the whole frame is taken and unmapped RGB LEDs are off. |
 | `--full-brightness` | Ignore the board's configured brightness and render the colours the game asks for. |
-| `--no-reactive-leds` | Leave all of the board's reactive LEDs to react to their buttons. Without it the ones the profile lights follow the game, and a press does not light them. |
+| `--no-reactive-leds` | Leave all of the board's reactive LEDs to react to their buttons, or to show the Lighting Report add-on's levels once it sets them. Without it the ones the profile lights follow the game, and a press does not light them. |
 | `--fps N` | Poll rate. The default is the board's render rate, up to 120. Where the board states none it is 60. |
 | `--list-boards` | List the attached boards by factory ID, label, protocol version and firmware, then exit. A board on another major version of the protocol is not listed, and a message says to update its firmware or hlp-spice2x. Takes no board over and needs no game. |
 | `--board-id PREFIX` | Pick one of several connected boards by the prefix of its factory ID. `--list-boards` shows the IDs. |
@@ -291,14 +291,17 @@ off. A press of a lit control wakes them.
 The bridge does not use spice2x's built-in HID lights feature. The firmware's
 Lighting Report add-on, off by default, gives that feature a board to drive. It
 presents a red, green and blue HID output value for each light, named after
-the light and channel, such as `B1 R`. It needs neither the Host Lighting
-add-on nor the bridge, so for lights bound by name in spice2x it is the simpler
-choice.
+the light and channel, such as `B1 R`. From GP2040-CE v0.8.1 it also presents
+a level for each reactive LED, named after its button, such as `B1 LED`. It
+needs neither the Host Lighting add-on nor the bridge, so for lights bound by
+name in spice2x it is the simpler choice.
 
 Both can be used on one board. While the bridge holds the lights, its frames
 show over the report's values. After the bridge gives the claim up, the board
-shows the report's last values, not its animations, until USB suspends or
-resets.
+shows the report's last values, not its animations, until USB suspends,
+unmounts or resets. A reactive LED the bridge does not light shows the
+report's level once the report has set one, and otherwise reacts to its
+button.
 
 ## Tests
 
