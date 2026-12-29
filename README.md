@@ -127,7 +127,7 @@ The bridge prints what it read at startup. On a Haute42 COSMOX M Ultra Gen 2
 with two reactive LEDs the lines look like this:
 
 ```
-board: Haute42|COSMOX M Ultra Gen 2 (v0.8.0-Beta2-27-ge15035d)
+board: Haute42|COSMOX M Ultra Gen 2 (v0.8.0)
 board speaks HLP v1.0: 46 lights on 46 LEDs, 2 reactive LEDs, renders at 40 Hz, GRB chain (white channel: no), state changes by event
 takeover: whole frame, 2000 ms keepalive, applying board brightness
 controls the board gives more than one light, all of which will be lit: L3, Up

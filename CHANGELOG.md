@@ -57,8 +57,9 @@ Only the tests and the hardware checks have changed. The bridge works as in
 ## [1.3.0] - 2026-12-20
 
 **HLP has been reset to v1.0.** GP2040-CE includes HLP from v0.8.0, so this is
-its first public version. hlp-spice2x 1.3.0 only works with v1.0. Boards with an
-earlier HLP version, including the v0.8.0 betas, need a firmware update.
+its first public version. hlp-spice2x v1.3.0 only works with HLP v1.0, which
+needs the GP2040-CE v0.8.0 stable release or newer. Boards with an earlier HLP
+version need a firmware update.
 
 The bridge now lights a board's reactive LEDs with the controls they follow.
 These are the single-colour LEDs of the Reactive LED add-on.

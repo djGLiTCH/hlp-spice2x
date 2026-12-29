@@ -66,7 +66,7 @@ fake Spice API on port 56807
 profile written to hardware_bridge_profile.json: 14 chase control(s), 30 strip light(s), one entry on Up[1]
 running the real entry point for 30s, then interrupting it
 
-board: Haute42|COSMOX M Ultra Gen 2 (v0.8.0-Beta2-27-ge15035d)
+board: Haute42|COSMOX M Ultra Gen 2 (v0.8.0)
 board speaks HLP v1.0: 46 lights on 46 LEDs, 2 reactive LEDs, renders at 40 Hz, GRB chain (white channel: no), state changes by event
 takeover: whole frame, 2000 ms keepalive, applying board brightness
 controls the board gives more than one light, all of which will be lit: L3, Up
