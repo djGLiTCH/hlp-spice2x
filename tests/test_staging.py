@@ -189,7 +189,7 @@ def test_a_range_is_held_to_the_addressable_limit():
     """Test that a run reaching past the limit is cut to it.
 
     Sent whole it would be an invalid argument that stages none of it, and sent
-    without a reply nothing would say so.
+    without a reply nothing would report it.
     """
     board = Board(lights=[('B1', 0)], led_limit=20)
     profile = {'over': (('range', 15, 10), RED), 'gone': (('range', 20, 5), GREEN)}
@@ -426,7 +426,7 @@ def test_a_kind_only_page_3_names_needs_kind_addressing_and_hands_the_lights_bac
 
 
 def test_a_dry_run_names_the_controls_only_a_board_can_check():
-    """Test that a dry run says which control names it cannot check, so a misspelt one is not passed silently."""
+    """Test that a dry run mentions which control names it cannot check, so a misspelt one is not passed silently."""
     profile = {'a': (('button', B1), RED), 'b': (('button', (hlp.FIRMWARE, 'BL')), RED),
                'c': (('light', (hlp.FIRMWARE, 'BUTTON_PRESS_E13'), 0), RED)}
     lines = []

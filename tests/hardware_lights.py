@@ -14,7 +14,7 @@ enough to look at, and moves on. It takes about a hundred seconds.
 
 Everything goes through the bridge's staging and gp2040ce-hostlighting's
 claim. Every control it uses is taken from what the board reports. A phase
-with nothing to show on a given board says so and is skipped.
+with nothing to show on a given board is reported and skipped.
 
 The eleven phases, and what each tests:
 

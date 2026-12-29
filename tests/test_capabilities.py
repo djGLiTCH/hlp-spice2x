@@ -83,7 +83,7 @@ def test_the_30_byte_summary_is_read_end_to_end():
 
 @pytest.mark.parametrize('colour_format, flag, white', [(0, 0, False), (2, 1, True), (2, 0, False), (0, 1, True)])
 def test_the_white_channel_is_the_summarys_flag(colour_format, flag, white):
-    """Test that the white channel comes from the Summary's flag, whatever the colour format says."""
+    """Test that the white channel comes from the Summary's flag, whatever the colour format shows."""
     caps = negotiated(colour_format=colour_format, white_channel=flag)
     assert caps.white_channel is white and caps.host_white is white
     assert f"white channel: {'yes' if white else 'no'}" in caps.summary_line()
@@ -159,7 +159,7 @@ def test_an_older_version_is_refused_and_told_to_update():
 def test_another_major_is_refused_and_says_both_versions(major):
     """Test that a board answering HELLO with another major is not driven.
 
-    The usage a board is found by is its major, so this is a board that says
+    The usage a board is found by is its major, so this is a board that reports
     one thing in its descriptor and another in HELLO. Nothing is sent to it
     after HELLO.
     """

@@ -333,7 +333,7 @@ def check_boot_holds(records, modes) -> list:
 
 
 def report_checks(checks) -> bool:
-    """Print each check and say whether all held."""
+    """Print each check, then whether all of them held."""
     for what, held in checks:
         print(f"   check: {what}: {'coherent' if held else 'MISMATCH'}")
     return all(held for _, held in checks)

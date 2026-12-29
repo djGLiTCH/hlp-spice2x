@@ -16,8 +16,8 @@ The automated tests run under pytest and need no hardware. They show that the
 code does what it is meant to.
 
 The hardware checks need a board attached, on HLP v1.0 or a later 1.x version.
-They take its lighting over while they run, and show that a board behaves as
-the protocol says. Run them after a change to staging, against a board that
+They take its lighting over while they run, and show that a board follows
+the protocol. Run them after a change to staging, against a board that
 behaves unexpectedly, or to see what a board reports when implementing Host
 Lighting support in another host.
 
@@ -40,7 +40,7 @@ them, and importing one runs nothing.
 |---|---|
 | `test_capabilities.py` | What the bridge agrees to at connect: HLP v1.0 or a later 1.x version, each capability it needs and each it can do without, `SET_KEYBOARD_MAPPING` and pages 2 and 4 among them, page 11 not read whichever buttons the keyboard interface sends as keys, the Summary and its white channel flag, and reading again only the pages whose change counter moved. |
 | `test_staging.py` | How a frame reaches the board's lights: control names by action, the case strip by kind, one light by index, raw ranges, the white channel, the order the passes are emitted in, and which report is answered. Also each control resolved through page 3, a name only page 3 gives, a name of page 3's other enums that names no control, and the startup checks that name controls the firmware or the board lacks or cannot light. |
-| `test_reactive_leds.py` | How a frame reaches the reactive LEDs: each at the brightest channel of its control's colour, the ones that keep reacting to their buttons, the startup lines that say which is which, boards that do not list page 14 or have no reactive LED, one added during a run, and `--no-reactive-leds`. |
+| `test_reactive_leds.py` | How a frame reaches the reactive LEDs: each at the brightest channel of its control's colour, the ones that keep reacting to their buttons, the startup lines that show which is which, boards that do not list page 14 or have no reactive LED, one added during a run, and `--no-reactive-leds`. |
 | `test_captured_board.py` | The bridge, the probe and the lights check against a capture of a Haute42 COSMOX M Ultra Gen 2: the startup lines, the LEDs each control reaches, the controls the board lacks or cannot light, its two reactive LEDs, and the M Ultra in `boards.py` driven as the capture is. |
 | `test_loop_resilience.py` | The run loop against a board that changes, is shared, or stops answering: the claim and its renewal, another application taking the lights over and giving them up, a lapsed claim, a takeover that ended, a configuration change, an unacknowledged frame, and a board that leaves the bus and returns, its page 3 names read again, or leaves again during its restart. |
 | `test_profile.py` | Profile parsing, channels and fixtures, the grouping the skeleton writes, the control names and the firmware's name for each, resolution through page 3, and frame resolution. |
@@ -191,7 +191,7 @@ phase announces what should be visible before it starts. Run it after
 changing anything that touches staging.
 
 Every control it uses comes from what the board reports. A phase with nothing
-to show on a given board says so and is skipped. Each control is named by the
+to show on a given board is reported and skipped. Each control is named by the
 board's page 3, so a phase names the control it lights.
 
 Phase 2 lights every light on the Lights page one at a time, by ordinal. A

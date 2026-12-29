@@ -196,7 +196,7 @@ def test_list_boards_says_when_a_board_speaks_another_major(monkeypatch, capsys)
 
 
 def test_list_boards_with_only_another_major_says_what_to_update(monkeypatch, capsys):
-    """Test that a lone board on another major is said to be found, with what to update."""
+    """Test that a lone board on another major is reported as found, with what to update."""
     attach(monkeypatch, other_majors=[0x0002])
     assert main(['--list-boards']) == 1
     err = capsys.readouterr().err
@@ -205,7 +205,7 @@ def test_list_boards_with_only_another_major_says_what_to_update(monkeypatch, ca
 
 
 def test_list_boards_with_none_attached_points_at_the_firmware(monkeypatch, capsys):
-    """Test that an empty listing fails and says where to get firmware."""
+    """Test that an empty listing fails and mentions where to get firmware."""
     attach(monkeypatch)
     assert main(['--list-boards']) == 1
     err = capsys.readouterr().err
@@ -213,7 +213,7 @@ def test_list_boards_with_none_attached_points_at_the_firmware(monkeypatch, caps
 
 
 def test_list_boards_with_only_a_refused_board_says_it_was_found(monkeypatch, capsys, caplog):
-    """Test that a refused board is counted and its version logged, and no board is said to be missing."""
+    """Test that a refused board is counted and its version logged, and no board is reported missing."""
     attach(monkeypatch, Board(version=(0, 9)))
     assert main(['--list-boards']) == 1
     err = capsys.readouterr().err

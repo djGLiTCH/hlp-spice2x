@@ -241,7 +241,7 @@ class Board(ModelBoard):
         return [action for _, action in self.wiring]
 
     def _lit(self, key) -> bool:
-        """Say whether a control's key owns a light."""
+        """Check whether a control's key owns a light."""
         return any(light['pin'] == key for light in self.light_wiring)
 
     def _summary_group(self) -> bytes:

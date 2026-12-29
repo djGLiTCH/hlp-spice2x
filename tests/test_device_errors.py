@@ -67,7 +67,7 @@ def test_an_identity_string_that_did_not_fit_is_asked_for_on_its_own():
 
 
 def test_no_board_points_at_the_firmware(monkeypatch):
-    """Test that the not-found error says where to get firmware.
+    """Test that the not-found error mentions where to get firmware.
 
     Host Lighting is in GP2040-CE v0.8.0 and later, and a user on earlier stock
     firmware has no add-on setting to check.
@@ -96,7 +96,7 @@ def test_a_board_on_another_major_is_explained_rather_than_missed(monkeypatch):
 
 
 def test_an_interface_that_answers_as_no_board_is_not_taken_for_no_interface(monkeypatch):
-    """Test that an interface found on the usage page that does not answer as a board is said to be found."""
+    """Test that an interface found on the usage page that does not answer as a board is reported as found."""
     attach(monkeypatch, Board(magic=b'NOPE'))
     with pytest.raises(hl.HostLightingError) as caught:
         hlp.open_device()
@@ -127,7 +127,7 @@ def test_a_board_is_opened_beside_a_refused_one(monkeypatch):
 
 
 def test_a_refused_board_chosen_by_id_is_refused_by_its_version(monkeypatch):
-    """Test that --board-id with a refused board gives its version and says to update its firmware."""
+    """Test that --board-id with a refused board gives its version and asks for an update of its firmware."""
     boards = [Board(version=(0, 9), **M_ULTRA), Board(**B16)]
     attach(monkeypatch, *boards)
     with pytest.raises(hl.HostLightingError) as caught:
@@ -229,7 +229,7 @@ B16 = {'board_id': '433035343332312E', 'label': 'Haute42 COSMOX'}
 
 
 def test_several_boards_are_named_by_id_and_label(monkeypatch):
-    """Test that the several-boards error says which board is which, and closes each."""
+    """Test that the several-boards error shows which board is which, and closes each."""
     boards = [Board(**M_ULTRA), Board(**B16)]
     attach(monkeypatch, *boards)
     with pytest.raises(hl.HostLightingError) as caught:

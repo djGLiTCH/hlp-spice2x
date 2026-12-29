@@ -75,15 +75,15 @@ beta and test builds had an earlier HLP version, and a profile needs no change.
 - A reactive LED that follows the game does not light on a press. With
   `--no-reactive-leds` they all react to their buttons instead.
 - The startup line counts the reactive LEDs of a board that has any. Further
-  lines say which ones the profile lights, and which react to their buttons.
+  lines show which ones the profile lights, and which react to their buttons.
 - `hardware_probe` lists page 14, and checks it against the Summary's total
   and the addressing modes `HELLO` lists.
 
 ### Changed
 
 - The message for a board on another major version of the protocol did not
-  always say what to update. It now says to update the board's firmware or
-  hlp-spice2x.
+  always mention what to update. It now asks for an update of the board's
+  firmware or hlp-spice2x.
 - When no board matched `--board-id`, a board on another major version was not
   mentioned. The message now mentions it, as its ID cannot be read.
 - The firmware links lead to the HLP v1.0 builds until GP2040-CE v0.8.0 is
@@ -105,8 +105,8 @@ reads are unchanged, so a profile needs no change.
 
 ### Changed
 
-- A board on HLP 2.0 or earlier is refused, with a message that says to update
-  its firmware. A board that returns on HLP 2.0 during a run ends the run with
+- A board on HLP v2.0 or earlier is refused, with a message to update its
+  firmware. A board that returns on HLP v2.0 during a run ends the run with
   the same message.
 - GP2040-CE v0.8.0-Beta1, v0.8.0-Beta2 and the `HLP_v2.0` builds have HLP 2.0,
   so the bridge refuses them.
@@ -115,14 +115,14 @@ reads are unchanged, so a profile needs no change.
 - Firmware links point at the GP2040-CE releases, and at the `HLP_v2.1` test
   builds until GP2040-CE v0.8.0 is released. The README also links the
   HLP 2.1 specification in those builds.
-- The message for a board on the pre-release 1.x protocol says to update its
-  firmware, and no longer offers hlp-spice2x v0.3.0.
+- The message for a board on the pre-release 1.x protocol asks for a firmware
+  update, and no longer offers hlp-spice2x v0.3.0.
 
 ### Fixed
 
-- `--list-boards` said that no Host Lighting interface was found when every
-  attached board was refused. It now says how many were found, and where to get
-  firmware. The message for a board on the pre-release 1.x protocol is
+- `--list-boards` showed that no Host Lighting interface was found when every
+  attached board was refused. It now shows how many were found, and where to
+  get firmware. The message for a board on the pre-release 1.x protocol is
   corrected in the same way.
 
 ## [1.1.0] - 2026-11-24
@@ -198,7 +198,7 @@ bridge reads are as in 0.9.2, so a profile needs no change.
 - Firmware links point at the GP2040-CE releases, and at the `HLP_v2.0`
   builds while no 0.8.0 or later release is out. The protocol link points at
   `docs/host-lighting.md` in GP2040-CE.
-- The message for a run that finds no board says Host Lighting is in
+- The message for a run that finds no board explains that Host Lighting is in
   GP2040-CE 0.8.0 and later.
 
 ## [0.9.2] - 2026-11-14
@@ -524,7 +524,7 @@ Host Lighting Protocol v1.4 support. Nothing that worked under 0.2.0 changes.
 
 ### Fixed
 
-- `hlp_spice2x.__version__` still said 0.1.0 in 0.2.0.
+- `hlp_spice2x.__version__` was still 0.1.0 in v0.2.0.
 - `hardware_lights` and `hardware_precedence` took the board over without
   clearing the staged frame, so a pixel staged by an earlier session or phase
   stayed lit. They now clear on every takeover, as the bridge does.
@@ -550,7 +550,7 @@ gives it. One profile and one command line work across all of them.
 
 - The board's light table (protocol v1.1) is read. Targets were found by
   writing to the board. The stream rate follows the board's reported render
-  rate, and every light of a control is lit where the board says a control
+  rate, and every light of a control is lit where the board shows a control
   owns more than one.
 - An `index` key in profiles (protocol v1.2) picks one light of a control.
   `{ "button": "UP", "index": 1 }` is the second Up button on a layout with two.

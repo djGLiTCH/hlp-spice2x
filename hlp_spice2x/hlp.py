@@ -35,7 +35,7 @@ The bridge reads seven pages:
   rate, the colour format, the white channel, and a change counter for each
   configuration page.
 * page 10 (controls) lists every control with an action, lit or not. It is
-  the only page that can say a control does not exist.
+  the only page that can show a control does not exist.
 * page 12 (lights) lists every light, with its LEDs, kind and owning action.
 * page 14 (reactive LEDs) lists every reactive LED with its pin and action. The
   bridge lights them with their controls where the board lists staging by
@@ -205,7 +205,7 @@ def label_and_firmware(device: HostLightingDevice) -> tuple:
 
 
 class HostLightingCapabilities:
-    """What the board on the other end offers, as its HELLO and its configuration pages say.
+    """What the board on the other end offers, as its HELLO and its configuration pages show.
 
     Call sites ask this object what is available, so a run with no board
     answers every question with no. The pages are kept by a
@@ -305,7 +305,7 @@ class HostLightingCapabilities:
 
     @property
     def render_hz(self):
-        """The board's render rate in Hz, or None if it did not say."""
+        """The board's render rate in Hz, or None if it did not report one."""
         return (self.summary.render_hz or None) if self.summary is not None else None
 
     @property
@@ -347,9 +347,9 @@ class HostLightingCapabilities:
         return [record for record in self.reactive_leds if record.ordinal in reached]
 
     def lacks_control(self, control) -> bool:
-        """Say whether the Controls page shows the board has no such control.
+        """Check whether the Controls page shows the board has no such control.
 
-        False where page 10 cannot say, which is when the board has no such
+        False where page 10 cannot show it, which is when the board has no such
         page or the target is a kind of light.
 
         :param control: the (addressing, value) a control is staged by, as resolved on this board
@@ -389,7 +389,7 @@ class HostLightingCapabilities:
 
 
 def other_majors_note(usages: list) -> str:
-    """Say how many interfaces were found on another protocol major, and what to update.
+    """Describe how many interfaces were found on another protocol major, and what to update.
 
     :param usages: the usages find_other_majors returned
     :return: a one-line note, empty when there were none

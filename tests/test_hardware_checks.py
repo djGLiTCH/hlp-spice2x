@@ -310,7 +310,7 @@ def test_the_lights_check_runs_every_phase_and_hands_the_lights_back(monkeypatch
 
 
 def test_the_lights_check_skips_what_a_plain_board_cannot_show(monkeypatch, capsys):
-    """Test that phases needing a multi-light control or a case strip say so and are skipped."""
+    """Test that phases needing a multi-light control or a case strip are reported and skipped."""
     board = Board()
     attach(monkeypatch, board)
     lights_check_on_clock(monkeypatch, board)

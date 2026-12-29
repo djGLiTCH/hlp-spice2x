@@ -164,7 +164,7 @@ def inspect(args) -> int:
 
 
 def grouping(fixtures) -> str:
-    """Say how many lights the fixtures hold, as a clause to follow a count of lights."""
+    """Describe how many lights the fixtures hold, as a clause to follow a count of lights."""
     if not fixtures:
         return ''
     grouped = sum(len(members) for members in fixtures.values())

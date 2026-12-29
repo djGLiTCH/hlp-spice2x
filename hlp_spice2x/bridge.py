@@ -88,7 +88,7 @@ def frame_for(frame, staging, reactive_leds=False) -> Frame:
     :param frame: a resolved frame
     :param staging: how each target reaches the board's lights, from staging_for
     :param reactive_leds: whether to stage the reactive LEDs by action too, as
-        HostLightingCapabilities.reactive says
+        HostLightingCapabilities.reactive shows
     :return: the Frame to publish
     """
     entries, runs, levels = {}, [], []
@@ -161,7 +161,7 @@ def validate_targets(profile, caps) -> tuple:
     cannot resolve is skipped without a message. Each one is checked once at
     startup and reported.
 
-    The Lights and Reactive LEDs pages say what STAGE will reach, and the
+    The Lights and Reactive LEDs pages show what STAGE will reach, and the
     Controls page splits the rest. A control it leaves out is not on the
     board, and one it lists is wired but has no LED.
 
@@ -197,7 +197,7 @@ def light_operation(caps, control, index) -> tuple:
 def staging_for(profile, caps, problems=None) -> dict:
     """Work out how each of the profile's targets reaches the board's lights.
 
-    Built at connect and again whenever the board says its configuration
+    Built at connect and again whenever the board reports its configuration
     changed, never per frame.
 
     At startup a profile the board cannot honour raises. A caller re-resolving
@@ -241,7 +241,7 @@ def staging_for(profile, caps, problems=None) -> dict:
 
 
 def white_warnings(profile, caps) -> list:
-    """Say, once at startup, where a profile's white component cannot be used.
+    """Describe, once at startup, where a profile's white component cannot be used.
 
     :param profile: a profile resolved against the board
     :param caps: the board's capabilities
@@ -370,7 +370,7 @@ def start_board(session, profile, report, names, returning=False, reactive_leds=
     report(f"board: {label} ({firmware})")
     report(caps.summary_line())
     profile, unnamed = profile_module.resolve(profile, caps.names)
-    # a control named by page 3's name is staged by action or by kind, which only the board says
+    # a control named by page 3's name is staged by action or by kind, which only the board knows
     require_capabilities(session.hello, hlp.requirements(addressing_used(profile)))
     if unnamed:
         report(f"warning: {len(unnamed)} mapped control(s) are not in this board's firmware and light "
@@ -410,7 +410,7 @@ def start_board(session, profile, report, names, returning=False, reactive_leds=
 
 
 def reactive_lines(profile, caps) -> list:
-    """Say which reactive LEDs the profile lights, and which keep reacting to their buttons.
+    """Describe which reactive LEDs the profile lights, and which keep reacting to their buttons.
 
     :param profile: a profile resolved against the board
     :param caps: the board's capabilities
@@ -441,7 +441,7 @@ def unnamed_line(control) -> str:
 
 
 def lost_line(error) -> str:
-    """Say how a board was lost: it stopped answering, or it left the bus.
+    """Describe how a board was lost: it stopped answering, or it left the bus.
 
     :param error: the HostLightingDisconnectedError that ended the session
     :return: the line to report

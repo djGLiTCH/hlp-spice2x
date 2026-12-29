@@ -100,12 +100,12 @@ The bridge requires HLP v1.0 or a later 1.x version. It finds a board by the
 protocol's USB usage, which is the major version, and reads the full version
 from `HELLO`.
 
-The bridge does not open a board on another major version. The message says to
-update the board's firmware or hlp-spice2x. The bridge cannot read that board's
-ID, which has two effects:
+The bridge does not open a board on another major version. The message asks
+for an update of the board's firmware or hlp-spice2x. The bridge cannot read
+that board's ID, which has two effects:
 
-- With `--board-id` set to that board, the message cannot name it. It says that
-  a board was found on another major version.
+- With `--board-id` set to that board, the message cannot name it. Instead it
+  mentions that a board was found on another major version.
 - A board that returns on another major version during a run is not recognised,
   so the bridge keeps waiting for it.
 
@@ -121,7 +121,7 @@ later 1.x board is driven the same way.
 | Page 2, the input modes, and page 4, the boot holds | Not read. `hardware_probe` prints them. |
 | `SUBSCRIBE` and the `STATE_CHANGED` event | The bridge learns of a change on the board from an event. With or without them it reads page 1 at least once a second. |
 | The RGBW pixel format, on a chain the Summary flags as having a white channel | A white component in a profile colour is sent. |
-| Page 14, the reactive LEDs, and staging by reactive LED action | A control name also lights the reactive LEDs of its action. Each shows the brightest channel of the control's colour, and the board's brightness does not apply to it. An `index` or a kind of light does not reach them. A reactive LED the profile does not light reacts to its button as usual, or shows the Lighting Report add-on's level once the add-on sets one. With `--no-reactive-leds` they all do. The startup lines say which ones the profile lights. |
+| Page 14, the reactive LEDs, and staging by reactive LED action | A control name also lights the reactive LEDs of its action. Each shows the brightest channel of the control's colour, and the board's brightness does not apply to it. An `index` or a kind of light does not reach them. A reactive LED the profile does not light reacts to its button as usual, or shows the Lighting Report add-on's level once the add-on sets one. With `--no-reactive-leds` they all do. The startup lines show which ones the profile lights. |
 
 The bridge prints what it read at startup. On a Haute42 COSMOX M Ultra Gen 2
 with two reactive LEDs the lines look like this:
@@ -260,7 +260,7 @@ each form.
 | `--full-brightness` | Ignore the board's configured brightness and render the colours the game asks for. |
 | `--no-reactive-leds` | Leave all of the board's reactive LEDs to react to their buttons, or to show the Lighting Report add-on's levels once it sets them. Without it the ones the profile lights follow the game, and a press does not light them. |
 | `--fps N` | Poll rate. The default is the board's render rate, up to 120. Where the board states none it is 60. |
-| `--list-boards` | List the attached boards by factory ID, label, protocol version and firmware, then exit. A board on another major version of the protocol is not listed, and a message says to update its firmware or hlp-spice2x. Takes no board over and needs no game. |
+| `--list-boards` | List the attached boards by factory ID, label, protocol version and firmware, then exit. A board on another major version of the protocol is not listed, and a message asks for an update of its firmware or hlp-spice2x. Takes no board over and needs no game. |
 | `--board-id PREFIX` | Pick one of several connected boards by the prefix of its factory ID. `--list-boards` shows the IDs. |
 | `--dry-run` | Print frames and drive no board. The HID interface is not opened. |
 | `--timeout MS` | Keepalive timeout, 100 to 10000 ms, default 2000. The board restores its animations when it hears nothing from the host for this long. |

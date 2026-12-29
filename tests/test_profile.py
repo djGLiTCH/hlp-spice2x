@@ -112,7 +112,7 @@ def test_resolving_against_page_3_takes_each_value_from_the_board():
 def test_range_past_the_wire_is_rejected(tmp_path):
     """Test that a range past the 16-bit LED index fails at load.
 
-    How many LEDs a board addresses is its own to say, so that bound is applied
+    How many LEDs a board addresses is its own to report, so that bound is applied
     at the handshake and not here.
     """
     assert profile_module.load(write(tmp_path, {'A': {'range': [95, 20]}}))[0]
@@ -278,7 +278,7 @@ def test_a_per_light_target_renders_symbolically_without_a_board():
 
     A dry run has no board and so no Lights page, which is the only thing that
     could turn an index into an ordinal. Showing the control and the index is
-    what the profile said, and it is checkable by eye.
+    what the profile gave, and it is checkable by eye.
     """
     assert profile_module.format_frame({('light', (6, 1), 1): (255, 0, 0)}) == 'Up[1]=#FF0000'
 

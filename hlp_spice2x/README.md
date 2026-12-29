@@ -49,7 +49,7 @@ Its parts, in the order a host uses them:
 - `HostLightingCapabilities` answers call sites from a `ConfigurationCache`,
   the session's or its own. `lights_of` gives the lights `STAGE` reaches
   through a control, and `reactive_leds_of` gives the reactive LEDs.
-  `lacks_control` says whether page 10 shows the board has no such control.
+  `lacks_control` is true when page 10 shows the board has no such control.
 - `negotiate` is the handshake the hardware checks use: `HELLO`, the
   capability check and the pages once. The run makes it through `Session`.
 
@@ -99,7 +99,7 @@ that board. This boundary lets one profile work across layouts.
 
 ### Capabilities
 
-`HELLO` says which commands, pages, request flags, addressing modes, pixel
+`HELLO` lists the commands, pages, request flags, addressing modes, pixel
 formats and events a board implements. The library refuses a board with an
 unsupported protocol version, then checks what the board lists against what
 the bridge needs.

@@ -30,7 +30,7 @@ Which light an `index` names is known only from the board, so it is resolved
 at the handshake and refused there if the board cannot honour it.
 
 A `colour` tints a light the game drives as an intensity. Some games drive
-one fixture as three lights, its red, green and blue. A `channel` entry says
+one fixture as three lights, its red, green and blue. A `channel` entry names
 which of these a light is, and a fixture entry maps all of them at once:
 
     {"lights": {"Woofer R": {"button": "E1", "channel": "R"},
@@ -134,7 +134,7 @@ def load(path: str) -> tuple:
             continue
         for light, rgb in mapped:
             # A fixture's light may also be given an entry of its own, or be named
-            # by a second fixture, and only one of them can say how it is shown.
+            # by a second fixture, and only one of them can decide how it is shown.
             if light in resolved:
                 raise ProfileError(f"light '{light}' is mapped by two entries, the second being "
                                    f"{label}. Map each light once")

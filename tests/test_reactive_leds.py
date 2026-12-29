@@ -145,7 +145,7 @@ def test_one_reactive_led_is_counted_in_the_singular():
 
 
 def test_the_option_leaves_the_reactive_leds_to_their_buttons():
-    """Test that with the option only the RGB lights are staged, and the run says so."""
+    """Test that with the option only the RGB lights are staged, and the run reports it."""
     board = m_ultra()
     text = run_against(board, {'b1': (('button', B1), RED)}, reactive_leds=False)
     assert board.frames[-1] == {8: RED}

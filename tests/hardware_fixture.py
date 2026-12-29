@@ -83,7 +83,7 @@ def animator(first, second, names=None):
     shown = [-1]
 
     def animate(lights, elapsed):
-        """Set each fixture's red, green and blue to its colour for the step, and say when a step starts."""
+        """Set each fixture's red, green and blue to its colour for the step, and report when a step starts."""
         step = step_at(elapsed)
         if step >= len(STEPS):
             return lights
