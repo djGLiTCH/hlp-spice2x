@@ -80,7 +80,7 @@ which can change with versions after GP2040-CE v0.8.0.
   Configuration, Host Lighting Configuration. See [Firmware](#firmware).
 - spice2x started with `-api PORT`, and with `-apipass PASS` where a password
   is wanted.
-- Python 3.14 or later, and [gp2040ce-hostlighting][hostlighting] 1.2.0
+- Python 3.14 or later, and [gp2040ce-hostlighting][hostlighting] v1.2.2
   or later, which pip installs from PyPI with the bridge. hidapi has no wheels
   for Python 3.15 yet, so on 3.15 pip builds it from source, which needs a C
   compiler.
@@ -315,7 +315,7 @@ The suite needs no board. It runs the bridge against gp2040ce-hostlighting's
 model board, which answers as the firmware does and keeps the protocol's
 timing on a clock the tests control. Some tests load the model board from a
 capture of a Haute42 COSMOX M Ultra Gen 2, which gp2040ce-hostlighting ships
-from 1.2.1. The `dev` extra installs 1.2.1 or later. The capture's two
+from v1.2.1. The `dev` extra installs v1.2.2 or later. The capture's two
 reactive LEDs were added to the board's settings only to test the reactive
 LED feature. A stock M Ultra Gen 2 has none.
 

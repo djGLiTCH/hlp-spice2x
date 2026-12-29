@@ -22,7 +22,7 @@ authors = [
     {name = "Jacob Simpson"},
 ]
 requires-python = ">=3.14"
-dependencies = ["gp2040ce-hostlighting>=1.2.0"]
+dependencies = ["gp2040ce-hostlighting>=1.2.2"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
@@ -34,8 +34,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-# the tests load the board capture that gp2040ce-hostlighting ships from 1.2.1
-dev = ["flake8", "flake8-docstrings", "flake8-pyproject", "gp2040ce-hostlighting>=1.2.1", "pytest"]
+# the tests are checked against gp2040ce-hostlighting v1.2.2
+dev = ["flake8", "flake8-docstrings", "flake8-pyproject", "gp2040ce-hostlighting>=1.2.2", "pytest"]
 
 [project.urls]
 Homepage = "https://github.com/djGLiTCH/hlp-spice2x"

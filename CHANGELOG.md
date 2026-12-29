@@ -22,6 +22,9 @@ the major version is 0, a minor bump is where breaking changes go.
 
 - The firmware links and messages lead to the latest official GP2040-CE stable
   release, now that v0.8.0 is out.
+- gp2040ce-hostlighting v1.2.2 or later is required, for the bridge and the
+  tests, so every install has the version the tests are checked against. The
+  bridge works as with v1.2.0.
 
 ## [1.3.1] - 2026-12-21
 
